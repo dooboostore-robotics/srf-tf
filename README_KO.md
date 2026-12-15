@@ -10,8 +10,8 @@
 |---|---|
 | `srf_tf/buffer.hpp` | `Buffer`, `TransformException`, `LookupException`, `ConnectivityException`, `ExtrapolationException` |
 | `srf_tf/tf_topics.hpp` | `TransformListener`, `TransformBroadcaster`, `StaticTransformBroadcaster`, `TF_TOPIC_NAME`, `TF_STATIC_TOPIC_NAME` |
-| `srf_tf/nodes/robot_state_publisher.hpp` | `RobotStatePublisher` — [문서](docs/robot_state_publisher.md) |
-| `srf_tf/nodes/tf_echo.hpp` | `TfEcho` — [문서](docs/tf_echo.md) |
+| `srf_tf/nodes/robot_state_publisher_node.hpp` | `RobotStatePublisherNode` — [문서](docs/robot_state_publisher.md) |
+| `srf_tf/nodes/tf_echo_node.hpp` | `TfEchoNode` — [문서](docs/tf_echo.md) |
 
 ## 사용법
 
@@ -71,6 +71,14 @@ auto p = buffer.transform(point_stamped, "map");                  // PointStampe
 | `LookupException` | 그 frame을 아직 아무도 broadcast 하지 않았다 |
 | `ConnectivityException` | 두 frame이 tree에서 이어져 있지 않다 / 아직 값이 없다 / 순환 |
 | `ExtrapolationException` | 요청한 시각이 history 밖이다("history is a–b s but c s was requested") |
+
+## 뷰어 플러그인
+
+이 라이브러리의 웹 뷰어 표시는 여기 `viz/`에 있고(srf-nav와 같은 방식), srf-viz의 `srf_viz::web` target이 있는 곳에서만 빌드된다:
+
+| 뷰어 | Target | 등록 |
+|---|---|---|
+| 웹 | `srf_tf::viz_web` | `srf_tf::viz::register_web_plugins(registry, {"tf"})` (`srf_tf_web_plugins.hpp`) — TF 프레임 축과 URDF 로봇 모델 (visual · collision · 링크 축 · 관절 축) 을 2D · 3D 화면에 그리고 Visual / Collision / Axes / Joint Axes 버튼을 단다. 그리기만 한다: TF 버퍼와 URDF 해석은 srf-viz 코어가 가진다 (`tf` · `tf_static` · `robot_description` · `joint_states` 도 코어가 중계) (`/plugins/tf.js`, 패널 없음) |
 
 ## 빌드
 

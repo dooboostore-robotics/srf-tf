@@ -18,9 +18,9 @@ namespace srf_tf {
 // URDF로 로봇 내부의 TF를 만든다 (ROS robot_state_publisher).
 // robot_description 파라미터를 읽어 robot_description 토픽(latch), 고정 관절(tf_static),
 // 움직이는 관절(joint_states -> tf)을 낸다.
-class RobotStatePublisher final : public srf_engine::Node {
+class RobotStatePublisherNode final : public srf_engine::Node {
  public:
-  explicit RobotStatePublisher(srf_engine::Context& context, std::string name = "robot_state_publisher",
+  explicit RobotStatePublisherNode(srf_engine::Context& context, std::string name = "robot_state_publisher",
                                std::map<std::string, srf_engine::ParamValue> parameters = {});
 
   [[nodiscard]] const srf_engine::UrdfRobot* robot() const { return robot_ ? &*robot_ : nullptr; }

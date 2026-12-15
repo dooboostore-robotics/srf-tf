@@ -7,7 +7,7 @@
 #include "srf_engine/node.hpp"
 #include "srf_engine/time/time.hpp"
 #include "srf_tf/buffer.hpp"
-#include "srf_tf/nodes/robot_state_publisher.hpp"
+#include "srf_tf/nodes/robot_state_publisher_node.hpp"
 #include "srf_tf/tf_topics.hpp"
 
 #include "test_framework.hpp"
@@ -41,7 +41,7 @@ SRF_TEST(robot_state_publisher_static_and_joint_tf) {
   srf_engine::Context::Options options;
   options.time_source = std::make_shared<srf_engine::SimulatedTimeSource>();
   srf_engine::Context context(options);
-  srf_tf::RobotStatePublisher rsp(context, "rsp", {{"robot_description", std::string(kUrdf)}});
+  srf_tf::RobotStatePublisherNode rsp(context, "rsp", {{"robot_description", std::string(kUrdf)}});
   srf_tf::Buffer buffer;
   srf_engine::Node listener_node(context, "listener");
   srf_tf::TransformListener listener(buffer, listener_node);

@@ -11,10 +11,10 @@
 namespace srf_tf {
 
 // target_frame에서 본 source_frame의 변환을 rate(Hz)마다 로그로 찍는다 (tf2_echo).
-class TfEcho final : public srf_engine::Node {
+class TfEchoNode final : public srf_engine::Node {
  public:
-  ~TfEcho() override;
-  explicit TfEcho(srf_engine::Context& context, std::string name = "tf_echo", std::map<std::string, srf_engine::ParamValue> parameters = {});
+  ~TfEchoNode() override;
+  explicit TfEchoNode(srf_engine::Context& context, std::string name = "tf_echo", std::map<std::string, srf_engine::ParamValue> parameters = {});
 
  private:
   void tick();

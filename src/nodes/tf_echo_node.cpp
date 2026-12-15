@@ -1,4 +1,4 @@
-#include "srf_tf/nodes/tf_echo.hpp"
+#include "srf_tf/nodes/tf_echo_node.hpp"
 
 #include <utility>
 
@@ -6,7 +6,7 @@ namespace srf_tf {
 
 using namespace srf_engine;
 
-TfEcho::TfEcho(Context& context, std::string name, std::map<std::string, ParamValue> parameters)
+TfEchoNode::TfEchoNode(Context& context, std::string name, std::map<std::string, ParamValue> parameters)
     : Node(context, std::move(name), std::move(parameters)),
       target_frame_(declare_parameter<std::string>("target_frame", "")),
       source_frame_(declare_parameter<std::string>("source_frame", "")),
@@ -15,11 +15,11 @@ TfEcho::TfEcho(Context& context, std::string name, std::map<std::string, ParamVa
   timer_ = create_timer(1.0 / rate_.value(), [this] { tick(); });
 }
 
-TfEcho::~TfEcho() {
+TfEchoNode::~TfEchoNode() {
   shutdown();  // 타이머·구독 콜백이 멤버를 만지기 전에 멈춘다
 }
 
-void TfEcho::tick() {
+void TfEchoNode::tick() {
   const std::string target = target_frame_.value();
   const std::string source = source_frame_.value();
   if (target.empty() || source.empty()) {

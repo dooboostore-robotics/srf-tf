@@ -10,8 +10,8 @@ Part of the [srf family](https://github.com/dooboostore-robotics/srf#the-srf-fam
 |---|---|
 | `srf_tf/buffer.hpp` | `Buffer`, `TransformException`, `LookupException`, `ConnectivityException`, `ExtrapolationException` |
 | `srf_tf/tf_topics.hpp` | `TransformListener`, `TransformBroadcaster`, `StaticTransformBroadcaster`, `TF_TOPIC_NAME`, `TF_STATIC_TOPIC_NAME` |
-| `srf_tf/nodes/robot_state_publisher.hpp` | `RobotStatePublisher` — [docs](docs/robot_state_publisher.md) |
-| `srf_tf/nodes/tf_echo.hpp` | `TfEcho` — [docs](docs/tf_echo.md) |
+| `srf_tf/nodes/robot_state_publisher_node.hpp` | `RobotStatePublisherNode` — [docs](docs/robot_state_publisher.md) |
+| `srf_tf/nodes/tf_echo_node.hpp` | `TfEchoNode` — [docs](docs/tf_echo.md) |
 
 ## Usage
 
@@ -71,6 +71,14 @@ Exceptions (all derive from `TransformException`):
 | `LookupException` | Nobody has broadcast that frame yet |
 | `ConnectivityException` | The two frames are not connected in the tree / no value yet / cycle |
 | `ExtrapolationException` | Requested time is outside the history ("history is a–b s but c s was requested") |
+
+## Viewer plugin
+
+The web viewer display for this library lives here in `viz/` (like srf-nav's), built only where srf-viz's `srf_viz::web` exists:
+
+| Viewer | Target | Register |
+|---|---|---|
+| Web | `srf_tf::viz_web` | `srf_tf::viz::register_web_plugins(registry, {"tf"})` (`srf_tf_web_plugins.hpp`) — TF frame axes and the URDF robot model (visual, collision, link and joint axes) on the 2D and 3D views, with the Visual / Collision / Axes / Joint Axes buttons. It only draws: the TF buffer and URDF parsing stay in the srf-viz core, which relays `tf`, `tf_static`, `robot_description`, `joint_states` (`/plugins/tf.js`, no panel) |
 
 ## Build
 

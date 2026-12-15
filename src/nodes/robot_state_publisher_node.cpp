@@ -1,4 +1,4 @@
-#include "srf_tf/nodes/robot_state_publisher.hpp"
+#include "srf_tf/nodes/robot_state_publisher_node.hpp"
 
 #include "srf_engine/log/log.hpp"
 
@@ -34,7 +34,7 @@ msgs::Transform origin(const UrdfJoint& joint) {
 
 }  // namespace
 
-RobotStatePublisher::RobotStatePublisher(Context& context, std::string name,
+RobotStatePublisherNode::RobotStatePublisherNode(Context& context, std::string name,
                                          std::map<std::string, ParamValue> parameters)
     : Node(context, std::move(name), std::move(parameters)),
       robot_description_(declare_parameter<std::string>("robot_description", "",
@@ -47,7 +47,7 @@ RobotStatePublisher::RobotStatePublisher(Context& context, std::string name,
   rebuild(robot_description_.value());
 }
 
-void RobotStatePublisher::rebuild(const std::string& text) {
+void RobotStatePublisherNode::rebuild(const std::string& text) {
   warned_unknown_.clear();
   if (text.empty()) {
     robot_.reset();
@@ -86,7 +86,7 @@ void RobotStatePublisher::rebuild(const std::string& text) {
                 static_cast<int>(fixed.size()), static_cast<int>(movable_.size()));
 }
 
-void RobotStatePublisher::on_joint_states(const msgs::JointState& message) {
+void RobotStatePublisherNode::on_joint_states(const msgs::JointState& message) {
   if (message.name.size() != message.position.size()) {
     logger().error("joint_states의 name(%d개)과 position(%d개) 길이가 다르다",
                    static_cast<int>(message.name.size()), static_cast<int>(message.position.size()));

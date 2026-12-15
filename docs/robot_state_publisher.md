@@ -64,13 +64,13 @@ flowchart TD
 ```cpp
 #include <fstream>
 #include <sstream>
-#include "srf_tf/nodes/robot_state_publisher.hpp"
+#include "srf_tf/nodes/robot_state_publisher_node.hpp"
 
 std::ifstream file("robot.urdf");
 std::stringstream urdf;
 urdf << file.rdbuf();
 
-nodes.push_back(std::make_unique<srf_tf::RobotStatePublisher>(
+nodes.push_back(std::make_unique<srf_tf::RobotStatePublisherNode>(
     context, "robot_state_publisher",
     std::map<std::string, srf_engine::ParamValue>{{"robot_description", urdf.str()}}));
 ```
@@ -112,6 +112,6 @@ For how to use the parameter services, see [Engine guide: parameter services](ht
 
 ## Source locations
 
-- [`include/srf_tf/nodes/robot_state_publisher.hpp`](../include/srf_tf/nodes/robot_state_publisher.hpp)
-- [`src/nodes/robot_state_publisher.cpp`](../src/nodes/robot_state_publisher.cpp)
+- [`include/srf_tf/nodes/robot_state_publisher_node.hpp`](../include/srf_tf/nodes/robot_state_publisher_node.hpp)
+- [`src/nodes/robot_state_publisher_node.cpp`](../src/nodes/robot_state_publisher_node.cpp)
 - [`include/srf_engine/urdf.hpp`](https://github.com/dooboostore-robotics/srf-engine/blob/main/include/srf_engine/urdf.hpp)

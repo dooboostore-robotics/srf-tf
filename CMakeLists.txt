@@ -33,8 +33,8 @@ option(SRF_TF_BUILD_TESTS "Build srf_tf tests" ${_srf_tf_tests_default})
 add_library(srf_tf STATIC
   src/buffer.cpp
   src/tf_topics.cpp
-  src/nodes/robot_state_publisher.cpp
-  src/nodes/tf_echo.cpp
+  src/nodes/robot_state_publisher_node.cpp
+  src/nodes/tf_echo_node.cpp
 )
 add_library(srf_tf::srf_tf ALIAS srf_tf)
 target_include_directories(srf_tf PUBLIC
@@ -55,6 +55,10 @@ if(SRF_TF_BUILD_TESTS)
   target_compile_options(srf_tf_tests PRIVATE -Wall -Wextra -Wpedantic)
   add_test(NAME srf_tf_tests COMMAND srf_tf_tests)
 endif()
+
+# Viewer plugin (optional): built only when srf_viz::web exists (srf-viz added before this library).
+# App viewers built elsewhere add viz/ themselves, like srf-nav's viz/.
+add_subdirectory(viz)
 
 install(TARGETS srf_tf ARCHIVE DESTINATION lib)
 install(DIRECTORY include/ DESTINATION include)
