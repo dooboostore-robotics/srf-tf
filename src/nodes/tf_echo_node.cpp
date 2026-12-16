@@ -10,7 +10,10 @@ TfEchoNode::TfEchoNode(Context& context, std::string name, std::map<std::string,
     : Node(context, std::move(name), std::move(parameters)),
       target_frame_(declare_parameter<std::string>("target_frame", "")),
       source_frame_(declare_parameter<std::string>("source_frame", "")),
-      rate_(declare_parameter<double>("rate", 1.0, [](double value) { return value > 0.0; })),
+      rate_(declare_parameter<double>("rate", 1.0, [](double value) { return value > 0.0; }, [this](double rate) {
+        timer_.cancel();  // 서비스로 바꾸면 그 주기로 다시
+        timer_ = create_timer(1.0 / rate, [this] { tick(); });
+      })),
       listener_(buffer_, *this) {
   timer_ = create_timer(1.0 / rate_.value(), [this] { tick(); });
 }

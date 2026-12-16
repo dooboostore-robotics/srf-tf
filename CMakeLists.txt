@@ -49,6 +49,7 @@ if(SRF_TF_BUILD_TESTS)
   add_executable(srf_tf_tests
     tests/test_tf.cpp
     tests/test_robot_state_publisher.cpp
+    tests/test_tf_echo.cpp
     ${SRF_ENGINE_SOURCE_DIR}/tests/test_main.cpp)
   target_include_directories(srf_tf_tests PRIVATE ${SRF_ENGINE_SOURCE_DIR}/tests)
   target_link_libraries(srf_tf_tests PRIVATE srf_tf::srf_tf)

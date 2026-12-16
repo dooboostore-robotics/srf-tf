@@ -59,7 +59,7 @@ stateDiagram-v2
 |---|---|---|---|---|
 | `target_frame` | string | `""` | | Reference frame (e.g. `map`) |
 | `source_frame` | string | `""` | | Frame to observe (e.g. `base_footprint`) |
-| `rate` | double | `1.0` | > 0 | Output rate (Hz). Read **at construction only** |
+| `rate` | double | `1.0` | > 0 | Output rate (Hz). Changing it rebuilds the timer |
 
 ## Example
 
@@ -84,7 +84,6 @@ nodes.push_back(std::make_unique<srf_tf::TfEchoNode>(
 
 ## Caveats and limitations
 
-- `rate` is only used for the timer period at construction, so changing it later does not change the period.
 - There is no lookup at a specific time and no setting for output decimal places.
 
 ## Related docs
