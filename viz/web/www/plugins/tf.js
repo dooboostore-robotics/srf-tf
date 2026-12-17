@@ -209,7 +209,7 @@ function draw3dRobot() {
       const points = [];
       for (const point of armPoints()) {
         const projected = project3d(transform.x + c * point.x - s * point.y,
-                                   transform.y + s * point.x + c * point.y, point.z);
+                                   transform.y + s * point.x + c * point.y, (transform.z || 0) + point.z);
         if (projected) points.push(projected);
       }
       if (points.length > 1) {
@@ -249,7 +249,7 @@ function draw3dArm() {
   const s = Math.sin(transform.yaw);
   const tcp = arm[arm.length - 1];
   const point = project3d(transform.x + c * tcp.x - s * tcp.y,
-                          transform.y + s * tcp.x + c * tcp.y, tcp.z);
+                          transform.y + s * tcp.x + c * tcp.y, (transform.z || 0) + tcp.z);
   if (!point) return;
   context3d.fillStyle = '#ffb36b';
   context3d.beginPath();
@@ -266,12 +266,13 @@ function draw3dLinkAxes() {
     if (frame.name === 'base_link') continue;
     const x = transform.x + c * frame.point[0] - s * frame.point[1];
     const y = transform.y + s * frame.point[0] + c * frame.point[1];
-    const origin = project3d(x, y, frame.point[2]);
+    const z = (transform.z || 0) + frame.point[2];
+    const origin = project3d(x, y, z);
     if (!origin) continue;
     const axes = [
-      [project3d(x + 0.03, y, frame.point[2]), '#ff6b6b'],
-      [project3d(x, y + 0.03, frame.point[2]), '#54d18c'],
-      [project3d(x, y, frame.point[2] + 0.03), '#6aa9ff'],
+      [project3d(x + 0.03, y, z), '#ff6b6b'],
+      [project3d(x, y + 0.03, z), '#54d18c'],
+      [project3d(x, y, z + 0.03), '#6aa9ff'],
     ];
     context3d.lineWidth = 1;
     for (const [end, color] of axes) {
@@ -310,12 +311,12 @@ function draw3dJointAxes() {
   const toWorld = (point) => ({
     x: transform.x + c * point.x - s * point.y,
     y: transform.y + s * point.x + c * point.y,
-    z: point.z,
+    z: (transform.z || 0) + point.z,
   });
   context3d.lineWidth = 2;
   for (const joint of urdfJointAxes()) {
     const point = joint.point;
-    const origin = project3d(toWorld(point).x, toWorld(point).y, point.z);
+    const origin = project3d(toWorld(point).x, toWorld(point).y, toWorld(point).z);
     if (!origin) continue;
     const length = 0.05;
     const endPoint = {
@@ -324,7 +325,7 @@ function draw3dJointAxes() {
       z: point.z + joint.axis.z * length,
     };
     const endWorld = toWorld(endPoint);
-    const end = project3d(endWorld.x, endWorld.y, endPoint.z);
+    const end = project3d(endWorld.x, endWorld.y, endWorld.z);
     if (!end) continue;
     context3d.strokeStyle = '#ff7bd5';
     context3d.beginPath();
@@ -334,7 +335,7 @@ function draw3dJointAxes() {
   }
 }
 
-// 3D: TF 프레임 축 (TF는 2D x/y/yaw만 디코드하므로 지면 근처에 그린다).
+// 3D: TF 프레임 축 — 프레임의 높이 (z) 에 그린다. 바닥에 있는 프레임은 바닥에 묻히지 않게 4 cm 띄운다 (기울기는 보지 않는다).
 
 function draw3dTfAxes() {
   if (!state.settings.tf) return;
@@ -342,7 +343,7 @@ function draw3dTfAxes() {
   for (const frame of state.tf.keys()) {
     const pose = frameTransform(frame);
     if (!pose) continue;
-    const z = 0.04;
+    const z = Math.max(pose.z || 0, 0.04);
     const origin = project3d(pose.x, pose.y, z);
     if (!origin) continue;
     const cos = Math.cos(pose.yaw);
