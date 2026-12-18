@@ -12,6 +12,7 @@ Part of the [srf family](https://github.com/dooboostore-robotics/srf#the-srf-fam
 | `srf_tf/tf_topics.hpp` | `TransformListener`, `TransformBroadcaster`, `StaticTransformBroadcaster`, `TF_TOPIC_NAME`, `TF_STATIC_TOPIC_NAME` |
 | `srf_tf/nodes/robot_state_publisher_node.hpp` | `RobotStatePublisherNode` — [docs](docs/robot_state_publisher.md) |
 | `srf_tf/nodes/tf_echo_node.hpp` | `TfEchoNode` — [docs](docs/tf_echo.md) |
+| `srf_tf/robot_body.hpp` | `BodyShape`, `body_shapes()`, `inside()` — tells which sensor points fall on the robot's own body, using each URDF link's collision shape (box, cylinder, sphere; an STL mesh becomes its bounding box). `package://` is resolved under `package_path`; unreadable meshes are skipped and listed in `warnings` |
 
 ## Usage
 
@@ -61,6 +62,7 @@ auto p = buffer.transform(point_stamped, "map");                  // transform P
 | Static transforms | Only one is kept, independent of time |
 | Time omitted | The **latest common time** across the moving transforms on the path |
 | `timeout > 0` | Waits up to that long for the transform to appear, then retries |
+| Clock goes backwards | A stamp older than the latest by more than `cache_time` (simulator reset, looping bag) clears that child's history and starts over |
 | Parent changes | Logs a warning and discards that child's previous history |
 | Cycle | `ConnectivityException` |
 
@@ -78,7 +80,7 @@ The web viewer display for this library lives here in `viz/` (like srf-nav's), b
 
 | Viewer | Target | Register |
 |---|---|---|
-| Web | `srf_tf::viz_web` | `srf_tf::viz::register_web_plugins(registry, {"tf"})` (`srf_tf_web_plugins.hpp`) — TF frame axes and the URDF robot model (visual, collision, link and joint axes) on the 2D and 3D views, with the Visual / Collision / Axes / Joint Axes buttons. It only draws: the TF buffer and URDF parsing stay in the srf-viz core, which relays `tf`, `tf_static`, `robot_description`, `joint_states` (`/plugins/tf.js`, no panel) |
+| Web | `srf_tf::viz_web` | `srf_tf::viz::register_web_plugins(registry, {"tf"})` (`srf_tf_web_plugins.hpp`) — TF frame axes and the URDF robot model (visual, collision, link and joint axes) on the 2D and 3D views, with the Visual / Collision / Axes / Joint Axes buttons. It only draws: the TF buffer and URDF parsing stay in the srf-viz core, which relays `tf`, `tf_static`, `robot_description`, `joint_states` (`/plugins/tf.js`, no panel). In 3D, frames are drawn at their height (z; floor frames are lifted 4 cm, tilt is ignored) |
 
 ## Build
 

@@ -12,6 +12,7 @@
 | `srf_tf/tf_topics.hpp` | `TransformListener`, `TransformBroadcaster`, `StaticTransformBroadcaster`, `TF_TOPIC_NAME`, `TF_STATIC_TOPIC_NAME` |
 | `srf_tf/nodes/robot_state_publisher_node.hpp` | `RobotStatePublisherNode` — [문서](docs/robot_state_publisher.md) |
 | `srf_tf/nodes/tf_echo_node.hpp` | `TfEchoNode` — [문서](docs/tf_echo.md) |
+| `srf_tf/robot_body.hpp` | `BodyShape`, `body_shapes()`, `inside()` — URDF 링크의 충돌 모양 (상자 · 원기둥 · 구, STL 메시는 외곽 상자) 으로 센서 점 중 자기 몸에 든 것을 가린다. `package://` 는 `package_path` 아래에서 찾고, 못 읽은 메시는 빼고 `warnings` 에 적는다 |
 
 ## 사용법
 
@@ -61,6 +62,7 @@ auto p = buffer.transform(point_stamped, "map");                  // PointStampe
 | 고정 변환 | 시간과 무관하게 하나만 보관 |
 | 시각 생략 | 경로 위 움직이는 변환들의 **가장 최근 공통 시각** |
 | `timeout > 0` | 변환이 나타날 때까지 최대 그만큼 기다렸다가 다시 시도 |
+| 시계가 뒤로 감 | 최신보다 `cache_time` 넘게 옛 시각이 오면 (시뮬레이터 리셋, bag 반복 재생) 그 child 의 history 를 비우고 새로 받는다 |
 | parent가 바뀜 | 경고를 남기고 그 child의 이전 history를 버린다 |
 | 순환 | `ConnectivityException` |
 
@@ -78,7 +80,7 @@ auto p = buffer.transform(point_stamped, "map");                  // PointStampe
 
 | 뷰어 | Target | 등록 |
 |---|---|---|
-| 웹 | `srf_tf::viz_web` | `srf_tf::viz::register_web_plugins(registry, {"tf"})` (`srf_tf_web_plugins.hpp`) — TF 프레임 축과 URDF 로봇 모델 (visual · collision · 링크 축 · 관절 축) 을 2D · 3D 화면에 그리고 Visual / Collision / Axes / Joint Axes 버튼을 단다. 그리기만 한다: TF 버퍼와 URDF 해석은 srf-viz 코어가 가진다 (`tf` · `tf_static` · `robot_description` · `joint_states` 도 코어가 중계) (`/plugins/tf.js`, 패널 없음) |
+| 웹 | `srf_tf::viz_web` | `srf_tf::viz::register_web_plugins(registry, {"tf"})` (`srf_tf_web_plugins.hpp`) — TF 프레임 축과 URDF 로봇 모델 (visual · collision · 링크 축 · 관절 축) 을 2D · 3D 화면에 그리고 Visual / Collision / Axes / Joint Axes 버튼을 단다. 그리기만 한다: TF 버퍼와 URDF 해석은 srf-viz 코어가 가진다 (`tf` · `tf_static` · `robot_description` · `joint_states` 도 코어가 중계) (`/plugins/tf.js`, 패널 없음). 3D 화면에서는 프레임 높이 (z) 에 그린다 (바닥 프레임은 4 cm 띄움, 기울기는 안 본다) |
 
 ## 빌드
 
