@@ -48,6 +48,7 @@ RobotStatePublisherNode::RobotStatePublisherNode(Context& context, std::string n
 }
 
 void RobotStatePublisherNode::rebuild(const std::string& text) {
+  std::lock_guard<std::mutex> lock(model_mutex_);
   warned_unknown_.clear();
   if (text.empty()) {
     robot_.reset();
@@ -93,6 +94,7 @@ void RobotStatePublisherNode::on_joint_states(const msgs::JointState& message) {
     return;
   }
   std::vector<msgs::TransformStamped> transforms;
+  std::lock_guard<std::mutex> lock(model_mutex_);
   for (std::size_t i = 0; i < message.name.size(); ++i) {
     auto it = movable_.find(message.name[i]);
     if (it == movable_.end()) {

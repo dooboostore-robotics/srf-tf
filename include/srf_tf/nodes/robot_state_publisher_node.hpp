@@ -1,6 +1,7 @@
 #pragma once
 
 #include <map>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <unordered_map>
@@ -30,6 +31,7 @@ class RobotStatePublisherNode final : public srf_engine::Node {
   void on_joint_states(const srf_engine::msgs::JointState& message);
 
   srf_engine::Parameter<std::string> robot_description_;
+  std::mutex model_mutex_;  // rebuild 는 파라미터를 바꾼 쪽 스레드, on_joint_states 는 노드 strand: 아래 셋을 지킨다
   std::optional<srf_engine::UrdfRobot> robot_;
   std::unordered_map<std::string, srf_engine::UrdfJoint> movable_;
   std::unordered_set<std::string> warned_unknown_;

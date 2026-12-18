@@ -66,7 +66,11 @@ void Buffer::set_transform(const std::string& parent, const std::string& child, 
     }
     const double latest = history.stamps.back();
     if (stamp < latest - cache_time_) {
-      return;  // 보관 범위보다 오래된 데이터는 무시
+      // 시계가 뒤로 갔다 (시뮬레이터 리셋 · bag 반복 재생). 버리면 이 프레임은 영영 멈춘다: tf2 처럼 비우고 새로 받는다
+      history.stamps.assign(1, stamp);
+      history.samples.assign(1, normalized);
+      arrived_.notify_all();
+      return;
     }
     auto it = std::lower_bound(history.stamps.begin(), history.stamps.end(), stamp);
     if (it != history.stamps.end() && std::abs(*it - stamp) <= kEpsilon) {

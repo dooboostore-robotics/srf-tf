@@ -32,6 +32,7 @@ option(SRF_TF_BUILD_TESTS "Build srf_tf tests" ${_srf_tf_tests_default})
 # robot_state_publisher (URDF → TF) and tf_echo.
 add_library(srf_tf STATIC
   src/buffer.cpp
+  src/robot_body.cpp
   src/tf_topics.cpp
   src/nodes/robot_state_publisher_node.cpp
   src/nodes/tf_echo_node.cpp
@@ -48,6 +49,7 @@ if(SRF_TF_BUILD_TESTS)
   enable_testing()
   add_executable(srf_tf_tests
     tests/test_tf.cpp
+    tests/test_robot_body.cpp
     tests/test_robot_state_publisher.cpp
     tests/test_tf_echo.cpp
     ${SRF_ENGINE_SOURCE_DIR}/tests/test_main.cpp)

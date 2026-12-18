@@ -62,3 +62,13 @@ SRF_TEST(tf_timeout_waits_for_transform) {
   CHECK_NEAR(0.7, stamped.transform.translation.x, 1e-9);
   publisher.join();
 }
+
+SRF_TEST(tf_starts_over_when_the_clock_goes_back) {  // simulator reset, bag loop: the frame must not stay frozen at the old time
+  srf_tf::Buffer buffer;
+  buffer.set_transform("odom", "base", 100.0, translation(5.0), false);
+  buffer.set_transform("odom", "base", 101.0, translation(6.0), false);
+  buffer.set_transform("odom", "base", 1.0, translation(0.5), false);
+  buffer.set_transform("odom", "base", 2.0, translation(1.5), false);
+  CHECK_NEAR(1.0, buffer.lookup_transform("odom", "base", 1.5).transform.translation.x, 1e-9);
+  CHECK_NEAR(1.5, buffer.lookup_transform("odom", "base").transform.translation.x, 1e-9);
+}
