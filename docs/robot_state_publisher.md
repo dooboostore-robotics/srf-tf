@@ -102,7 +102,7 @@ For how to use the parameter services, see [Engine guide: parameter services](ht
 
 - TF for moving joints appears only once `joint_states` arrives. If nobody publishes wheel joint states, there is no TF for the wheel links and the viewer may not show the wheels.
 - If you change the URDF so that a fixed joint **disappears**, the old `tf_static` record remains (there is no message to delete it).
-- `robot_description` changes are handled on the thread that called the parameter service, while the `joint_states` callback runs on the node's strand. The code has no separate protection for the internal joint table when the URDF is swapped while `joint_states` is flowing, so it is safer to swap it while stopped.
+- `robot_description` changes are handled on the thread that called the parameter service, while the `joint_states` callback runs on the node's strand. Both take the same mutex around the joint table, so swapping the URDF while `joint_states` is flowing is safe: the new joint table applies from the next `joint_states` message.
 
 ## Related docs
 
