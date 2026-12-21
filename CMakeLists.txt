@@ -52,8 +52,9 @@ if(SRF_TF_BUILD_TESTS)
     tests/test_robot_body.cpp
     tests/test_robot_state_publisher.cpp
     tests/test_tf_echo.cpp
+    tests/test_tf_viz.cpp
     ${SRF_ENGINE_SOURCE_DIR}/tests/test_main.cpp)
-  target_include_directories(srf_tf_tests PRIVATE ${SRF_ENGINE_SOURCE_DIR}/tests)
+  target_include_directories(srf_tf_tests PRIVATE ${SRF_ENGINE_SOURCE_DIR}/tests ${CMAKE_CURRENT_SOURCE_DIR}/viz/core)
   target_link_libraries(srf_tf_tests PRIVATE srf_tf::srf_tf)
   target_compile_options(srf_tf_tests PRIVATE -Wall -Wextra -Wpedantic)
   add_test(NAME srf_tf_tests COMMAND srf_tf_tests)
