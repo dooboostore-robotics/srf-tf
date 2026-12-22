@@ -42,6 +42,9 @@ RobotStatePublisherNode::RobotStatePublisherNode(Context& context, std::string n
                                                         [this](const std::string& text) { rebuild(text); })),
       tf_(*this),
       static_tf_(*this) {
+  switch_topic(ROBOT_DESCRIPTION_TOPIC_NAME, {.warning = "나중에 붙는 viz · 노드가 로봇 모양을 새로 받지 못한다"});
+  switch_topic(TF_STATIC_TOPIC_NAME, {.warning = "나중에 바뀌는 고정 관절이 전해지지 않는다"});
+  switch_topic(TF_TOPIC_NAME, {.warning = "움직이는 관절의 위치가 멎는다 — 위치 · SLAM · 주행 · 팔이 쓴다"});
   subscription_ = subscribe<msgs::JointState>(JOINT_STATES_TOPIC_NAME,
                                              [this](const msgs::JointState& message) { on_joint_states(message); });
   rebuild(robot_description_.value());
@@ -88,6 +91,7 @@ void RobotStatePublisherNode::rebuild(const std::string& text) {
 }
 
 void RobotStatePublisherNode::on_joint_states(const msgs::JointState& message) {
+  if (!publishes(TF_TOPIC_NAME)) return;
   if (message.name.size() != message.position.size()) {
     logger().error("joint_states의 name(%d개)과 position(%d개) 길이가 다르다",
                    static_cast<int>(message.name.size()), static_cast<int>(message.position.size()));

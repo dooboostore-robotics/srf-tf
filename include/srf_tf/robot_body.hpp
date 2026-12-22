@@ -4,6 +4,7 @@
 //   그 링크 좌표계에 둔다. 쓰는 쪽은 링크마다 TF (robot_state_publisher 가 낸다) 로 모양을 클라우드 좌표계에 놓고, 안 (+ 여유) 에 든 점을 버린다.
 //   카메라가 어느 링크에 달렸는지는 몰라도 된다 — 클라우드 frame_id 와 TF 가 알려 준다. 순수 계산 (메시 파일 읽기만).
 #include <array>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -20,9 +21,9 @@ struct BodyShape {
   std::array<double, 3> half{};  // Box: 반 변 x · y · z, Cylinder: 반지름 · 반지름 · 반 길이, Sphere: 반지름
 };
 
-// package_path: package://<패키지>/<경로> 를 <package_path>/<패키지>/<경로> 로 찾는다 (ROS_PACKAGE_PATH 처럼). file:// 은 그대로.
-//   못 읽은 메시는 빼고 warnings 에 적는다
-std::vector<BodyShape> body_shapes(const srf_engine::UrdfRobot& robot, const std::string& package_path, std::string& warnings);
+// packages: package://<패키지>/<경로> 를 packages[<패키지>]/<경로> 로 찾는다 (srf_engine::resolve_package_uri — 보통 context.packages()).
+//   표에 없는 패키지 · 못 읽은 메시는 빼고 warnings 에 적는다
+std::vector<BodyShape> body_shapes(const srf_engine::UrdfRobot& robot, const std::map<std::string, std::string>& packages, std::string& warnings);
 
 // p: 모양 좌표계 (가운데 원점) 의 점. padding 만큼 부풀려 본다
 bool inside(const BodyShape& shape, const srf_engine::msgs::Vector3& p, double padding);

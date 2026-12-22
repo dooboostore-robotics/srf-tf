@@ -47,6 +47,11 @@ class Buffer {
                                                         double timeout = 0.0) const;
   [[nodiscard]] bool can_transform(const std::string& target, const std::string& source,
                                    std::optional<double> stamp = std::nullopt, double timeout = 0.0) const;
+  // 시간 여행 (tf2 lookupTransform(target, target_time, source, source_time, fixed_frame)): source_time 의 source 점을
+  //   fixed_frame (시간에 따라 안 움직인다고 보는 좌표계 — 보통 odom) 을 거쳐 target_time 의 target 으로. 움직이는 몸의 센서 여럿을 한 시각으로 모을 때
+  [[nodiscard]] srf_engine::msgs::TransformStamped lookup_transform(const std::string& target, double target_time, const std::string& source,
+                                                                    double source_time, const std::string& fixed_frame,
+                                                                    double timeout = 0.0) const;
   [[nodiscard]] srf_engine::msgs::Vector3 transform_point(const std::string& target, const std::string& source,
                                               const srf_engine::msgs::Vector3& point, std::optional<double> stamp = std::nullopt,
                                               double timeout = 0.0) const;

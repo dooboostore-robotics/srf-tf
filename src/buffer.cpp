@@ -116,6 +116,34 @@ msgs::TransformStamped Buffer::lookup_transform(const std::string& target, const
   }
 }
 
+msgs::TransformStamped Buffer::lookup_transform(const std::string& target, double target_time, const std::string& source,
+                                                double source_time, const std::string& fixed_frame, double timeout) const {
+  if (timeout < 0.0) {
+    throw std::invalid_argument("timeout은 0 이상이어야 한다");
+  }
+  std::unique_lock<std::mutex> lock(mutex_);
+  const auto deadline = std::chrono::steady_clock::now() + std::chrono::duration_cast<std::chrono::steady_clock::duration>(
+                                                               std::chrono::duration<double>(timeout));
+  for (;;) {
+    try {
+      // 두 조회를 한 잠금 안에서: 그 사이에 이력이 바뀌지 않게
+      const msgs::Transform fixed_from_source = lookup_locked(fixed_frame, source, source_time).transform;
+      const msgs::Transform target_from_fixed = lookup_locked(target, fixed_frame, target_time).transform;
+      msgs::TransformStamped out;
+      out.header.stamp = target_time;
+      out.header.frame_id = target;
+      out.child_frame_id = source;
+      out.transform = math::compose(target_from_fixed, fixed_from_source);
+      return out;
+    } catch (const TransformException&) {
+      if (timeout <= 0.0 || std::chrono::steady_clock::now() >= deadline) {
+        throw;
+      }
+      arrived_.wait_until(lock, deadline);
+    }
+  }
+}
+
 bool Buffer::can_transform(const std::string& target, const std::string& source, std::optional<double> stamp,
                            double timeout) const {
   try {

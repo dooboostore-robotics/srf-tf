@@ -33,9 +33,12 @@ SRF_TEST(robot_body_shapes_from_urdf) {
                         <collision><geometry><cylinder radius="0.03" length="0.02"/></geometry></collision></link>
     <joint name="j" type="fixed"><parent link="base"/><child link="finger"/></joint></robot>)");
   std::string warnings;
-  const auto shapes = body_shapes(robot, (std::filesystem::temp_directory_path() / "srf_pcr_body").string(), warnings);
+  const auto shapes = body_shapes(robot, {{"pkg", (std::filesystem::temp_directory_path() / "srf_pcr_body" / "pkg").string()}}, warnings);
   CHECK(warnings.empty());
   CHECK_EQ(std::size_t{3}, shapes.size());
+  std::string missing;
+  CHECK_EQ(std::size_t{2}, body_shapes(robot, {}, missing).size());  // 표에 없는 패키지: 메시는 빼고 경고
+  CHECK(missing.find("package://pkg/meshes/part.stl") != std::string::npos);
   const auto in_link = [&](const BodyShape& s, double x, double y, double z, double pad) {  // link-frame point → shape frame
     return inside(s, srf_engine::math::apply(srf_engine::math::inverse(s.link_from_shape), srf_engine::msgs::Vector3{x, y, z}), pad);
   };

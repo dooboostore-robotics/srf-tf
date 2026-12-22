@@ -58,6 +58,7 @@ flowchart TD
 | Name | Type | Default | Validation | Description |
 |---|---|---|---|---|
 | `robot_description` | string | `""` | Empty or `parse_urdf` succeeds | URDF text. Changing it at runtime rebuilds everything |
+| `publish_tf` · `enable_tf_static` · `enable_robot_description` | bool | `true` | | Publish that topic. Changeable at run time |
 
 ## Example
 

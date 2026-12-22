@@ -9,17 +9,11 @@
 #include <limits>
 #include <sstream>
 
+#include "srf_engine/app_config.hpp"
 #include "srf_engine/math.hpp"
 
 namespace srf_tf {
 namespace {
-
-std::string resolve(const std::string& filename, const std::string& package_path) {
-  constexpr std::string_view kPackage = "package://", kFile = "file://";
-  if (filename.rfind(kFile, 0) == 0) return filename.substr(kFile.size());
-  if (filename.rfind(kPackage, 0) == 0) return (std::filesystem::path(package_path) / filename.substr(kPackage.size())).string();
-  return filename;
-}
 
 // STL (binary · ASCII) 꼭짓점의 외곽 상자. 못 읽으면 false
 bool stl_bounds(const std::string& path, std::array<double, 3>& lo, std::array<double, 3>& hi) {
@@ -63,7 +57,7 @@ srf_engine::msgs::Transform origin_of(const srf_engine::UrdfVisual& v) {
 
 }  // namespace
 
-std::vector<BodyShape> body_shapes(const srf_engine::UrdfRobot& robot, const std::string& package_path, std::string& warnings) {
+std::vector<BodyShape> body_shapes(const srf_engine::UrdfRobot& robot, const std::map<std::string, std::string>& packages, std::string& warnings) {
   using G = srf_engine::UrdfGeometryType;
   std::vector<BodyShape> shapes;
   for (const auto& link : robot.links)
@@ -80,7 +74,12 @@ std::vector<BodyShape> body_shapes(const srf_engine::UrdfRobot& robot, const std
         s.kind = BodyShape::Kind::Sphere, s.half = {g.radius, g.radius, g.radius};
       } else if (g.type == G::Mesh) {
         std::array<double, 3> lo{}, hi{};
-        const std::string path = resolve(g.filename, package_path);
+        const auto resolved = srf_engine::resolve_package_uri(packages, g.filename);
+        if (!resolved) {
+          warnings += "mesh " + g.filename + " 의 패키지가 packages 에 없다; ";
+          continue;
+        }
+        const std::string& path = *resolved;
         if (!stl_bounds(path, lo, hi)) {
           warnings += "mesh " + path + " 를 못 읽었다; ";
           continue;

@@ -72,3 +72,21 @@ SRF_TEST(tf_starts_over_when_the_clock_goes_back) {  // simulator reset, bag loo
   CHECK_NEAR(1.0, buffer.lookup_transform("odom", "base", 1.5).transform.translation.x, 1e-9);
   CHECK_NEAR(1.5, buffer.lookup_transform("odom", "base").transform.translation.x, 1e-9);
 }
+
+SRF_TEST(tf_time_travel_through_a_fixed_frame) {  // tf2 lookupTransform(target, target_time, source, source_time, fixed_frame)
+  srf_tf::Buffer buffer;
+  // 몸이 odom 에서 x 로 1 m/s 간다. 센서는 몸 뒤 0.1 m 에 고정
+  buffer.set_transform("odom", "base", 0.0, translation(0.0), false);
+  buffer.set_transform("odom", "base", 1.0, translation(1.0), false);
+  buffer.set_transform("base", "rear", 0.0, translation(-0.1), true);
+  // 0.2 s 에 센서가 본 점 (센서 좌표 0) 은 0.7 s 의 몸 좌표에서 0.2 - 0.1 - 0.7 = -0.6
+  const auto travelled = buffer.lookup_transform("base", 0.7, "rear", 0.2, "odom");
+  CHECK_NEAR(-0.6, travelled.transform.translation.x, 1e-9);
+  CHECK_NEAR(0.7, travelled.header.stamp, 1e-12);
+  CHECK_EQ(std::string("base"), travelled.header.frame_id);
+  CHECK_EQ(std::string("rear"), travelled.child_frame_id);
+  // 같은 시각이면 보통 조회와 같다
+  CHECK_NEAR(-0.1, buffer.lookup_transform("base", 0.5, "rear", 0.5, "odom").transform.translation.x, 1e-9);
+  CHECK_THROWS_AS(buffer.lookup_transform("base", 3.0, "rear", 0.2, "odom"), srf_tf::ExtrapolationException);
+  CHECK_THROWS_AS(buffer.lookup_transform("base", 0.5, "rear", 0.2, "nowhere"), srf_tf::LookupException);
+}

@@ -12,7 +12,7 @@ Part of the [srf family](https://github.com/dooboostore-robotics/srf#the-srf-fam
 | `srf_tf/tf_topics.hpp` | `TransformListener`, `TransformBroadcaster`, `StaticTransformBroadcaster`, `TF_TOPIC_NAME`, `TF_STATIC_TOPIC_NAME` |
 | `srf_tf/nodes/robot_state_publisher_node.hpp` | `RobotStatePublisherNode` — [docs](docs/robot_state_publisher.md) |
 | `srf_tf/nodes/tf_echo_node.hpp` | `TfEchoNode` — [docs](docs/tf_echo.md) |
-| `srf_tf/robot_body.hpp` | `BodyShape`, `body_shapes()`, `inside()` — tells which sensor points fall on the robot's own body, using each URDF link's collision shape (box, cylinder, sphere; an STL mesh becomes its bounding box). `package://` is resolved under `package_path`; unreadable meshes are skipped and listed in `warnings` |
+| `srf_tf/robot_body.hpp` | `BodyShape`, `body_shapes()`, `inside()` — tells which sensor points fall on the robot's own body, using each URDF link's collision shape (box, cylinder, sphere; an STL mesh becomes its bounding box). `package://<package>/<path>` is resolved as `packages[<package>]/<path>` (the App's table, usually `context.packages()`); unreadable meshes are skipped and listed in `warnings` |
 
 ## Usage
 

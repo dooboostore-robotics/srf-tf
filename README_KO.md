@@ -12,7 +12,7 @@
 | `srf_tf/tf_topics.hpp` | `TransformListener`, `TransformBroadcaster`, `StaticTransformBroadcaster`, `TF_TOPIC_NAME`, `TF_STATIC_TOPIC_NAME` |
 | `srf_tf/nodes/robot_state_publisher_node.hpp` | `RobotStatePublisherNode` — [문서](docs/robot_state_publisher.md) |
 | `srf_tf/nodes/tf_echo_node.hpp` | `TfEchoNode` — [문서](docs/tf_echo.md) |
-| `srf_tf/robot_body.hpp` | `BodyShape`, `body_shapes()`, `inside()` — URDF 링크의 충돌 모양 (상자 · 원기둥 · 구, STL 메시는 외곽 상자) 으로 센서 점 중 자기 몸에 든 것을 가린다. `package://` 는 `package_path` 아래에서 찾고, 못 읽은 메시는 빼고 `warnings` 에 적는다 |
+| `srf_tf/robot_body.hpp` | `BodyShape`, `body_shapes()`, `inside()` — URDF 링크의 충돌 모양 (상자 · 원기둥 · 구, STL 메시는 외곽 상자) 으로 센서 점 중 자기 몸에 든 것을 가린다. `package://<패키지>/<경로>` 는 `packages[<패키지>]/<경로>` (App 의 표, 보통 `context.packages()`) 로 찾고, 못 읽은 메시는 빼고 `warnings` 에 적는다 |
 
 ## 사용법
 
