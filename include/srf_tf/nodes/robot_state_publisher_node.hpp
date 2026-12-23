@@ -23,6 +23,7 @@ class RobotStatePublisherNode final : public srf_engine::Node {
  public:
   explicit RobotStatePublisherNode(srf_engine::Context& context, std::string name = "robot_state_publisher",
                                std::map<std::string, srf_engine::ParamValue> parameters = {});
+  ~RobotStatePublisherNode() override { shutdown(); }  // 타이머·구독 콜백이 멤버를 만지기 전에 멈춘다
 
   [[nodiscard]] const srf_engine::UrdfRobot* robot() const { return robot_ ? &*robot_ : nullptr; }
 
