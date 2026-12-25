@@ -89,8 +89,8 @@ void TfPlugin::initialize(VizHost& host) {
   auto* layout = new QVBoxLayout(panel);
   layout->setContentsMargins(8, 8, 8, 8);
   tree_ = new QTreeWidget(panel);
-  tree_->setHeaderLabel(QObject::tr("Frames"));
-  detail_ = new QLabel(QObject::tr("Pick a frame to see its transform"), panel);
+  tree_->setHeaderLabel(QObject::tr("srf-tf.tf.frames"));
+  detail_ = new QLabel(QObject::tr("srf-tf.tf.pick_a_frame_to_see"), panel);
   detail_->setTextInteractionFlags(Qt::TextSelectableByMouse);
   detail_->setStyleSheet("font-family: monospace; color: #8e9bb0;");
   layout->addWidget(tree_, 1);
@@ -164,7 +164,7 @@ void TfPlugin::refresh() {
   current = tree_->currentItem();
   detail_->setText(current != nullptr ? QString::fromStdString(describe_frame(host_->model().tf_buffer(), current->text(0).toStdString(),
                                                                               host_->model().fixed_frame()))
-                                      : QObject::tr("Pick a frame to see its transform"));
+                                      : QObject::tr("srf-tf.tf.pick_a_frame_to_see"));
 }
 
 }  // namespace srf_tf::viz

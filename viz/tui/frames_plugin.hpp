@@ -7,7 +7,7 @@ namespace srf_tf::viz {
 
 class FramesTuiPlugin final : public srf_viz::tui::Plugin {
  public:
-  [[nodiscard]] srf_viz::tui::PluginInfo info() const override { return {"tf", srf_viz::tr("Frames (TF)")}; }
+  [[nodiscard]] srf_viz::tui::PluginInfo info() const override { return {"tf", srf_viz::tr("srf-tf.frames.frames_tf")}; }
   void install(srf_viz::tui::App& app) override;
 };
 

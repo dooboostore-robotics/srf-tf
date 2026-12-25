@@ -1,0 +1,18 @@
+# The texts people read, in English. A translation is a file next to this one, named by its language (ko.yaml), that extends it
+translation:
+  "srf-tf.common.root": "  (root)"
+  "srf-tf.frames.frames_tf": "Frames (TF)"
+  "srf-tf.frames.frames_tf_and_tf_static": "Frames: %zu · tf and tf_static of the robot in view"
+  "srf-tf.frames.no_tf_no_tf_or": "No TF (no tf or tf_static yet)"
+  "srf-tf.frames.pick_a_frame_enter": "Pick a frame (↑↓ Enter)"
+  "srf-tf.tf.axes": "Axes"
+  "srf-tf.tf.collision": "Collision"
+  "srf-tf.tf.frames": "Frames"
+  "srf-tf.tf.joint_axes": "Joint axes"
+  "srf-tf.tf.joint_axes_2": "Joint Axes"
+  "srf-tf.tf.pick_a_frame_to_see": "Pick a frame to see its transform"
+  "srf-tf.tf.robot_model": "Robot model"
+  "srf-tf.tf.tf_axes": "TF axes"
+  "srf-tf.tf.urdf_collision": "URDF collision"
+  "srf-tf.tf.urdf_visual": "URDF visual"
+  "srf-tf.tf.visual": "Visual"

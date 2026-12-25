@@ -11,7 +11,7 @@ namespace srf_tf::viz {
 
 void FramesTuiPlugin::install(srf_viz::tui::App& app) {
   app.navigator().route("tf", [&app](const srf_viz::core::Params&) { return std::make_unique<FramesPage>(app.frames()); });
-  app.window().main_menu().add<srf_viz::tui::GoMenu>("f", srf_viz::tr("Frames (TF)"), app.window(), [&app] { return app.navigator().make("tf"); });
+  app.window().main_menu().add<srf_viz::tui::GoMenu>("f", srf_viz::tr("srf-tf.frames.frames_tf"), app.window(), [&app] { return app.navigator().make("tf"); });
 }
 
 }  // namespace srf_tf::viz

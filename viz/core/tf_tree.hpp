@@ -64,7 +64,7 @@ inline std::string describe_frame(const Buffer& buffer, const std::string& frame
   if (const auto parent = buffer.parent_of(frame)) {
     out += "\n\n" + *parent + " ← " + frame + "\n" + transform_text(buffer, *parent, frame);
   } else {
-    out += srf_engine::i18n::tr("  (root)");
+    out += srf_engine::i18n::tr("srf-tf.common.root");
   }
   if (frame != fixed) out += "\n\n" + fixed + " ← " + frame + "\n" + transform_text(buffer, fixed, frame);
   return out;

@@ -377,12 +377,12 @@ function draw3dTfAxes() {
 export function init(viewerHost) {
   bindHost(viewerHost);
   // 켜고 끄기 칸 (그리기 함수가 state.settings 로 읽는다) — tool 은 위쪽 도구 버튼
-  host.addOverlay({ key: 'robot', topics: ['robot_description'], label: tr('Robot model') });
-  host.addOverlay({ key: 'urdf_visual', topics: ['robot_description'], label: tr('URDF visual'), tool: tr('Visual') });
-  host.addOverlay({ key: 'urdf_collision', topics: ['robot_description'], label: tr('URDF collision'), tool: tr('Collision'), visible: false });
-  host.addOverlay({ key: 'tf', topics: ['tf', 'tf_static'], label: tr('TF axes'), color: 'linear-gradient(90deg, #ff4040 33%, #40d040 33% 66%, #4080ff 66%)' });  // x 빨강 · y 초록 · z 파랑
-  host.addOverlay({ key: 'axes', topics: ['tf', 'tf_static'], label: tr('Axes'), tool: tr('Axes') });
-  host.addOverlay({ key: 'joint_axes', topics: ['joint_states'], label: tr('Joint axes'), tool: tr('Joint Axes'), visible: false });
+  host.addOverlay({ key: 'robot', topics: ['robot_description'], label: tr('srf-tf.tf.robot_model') });
+  host.addOverlay({ key: 'urdf_visual', topics: ['robot_description'], label: tr('srf-tf.tf.urdf_visual'), tool: tr('srf-tf.tf.visual') });
+  host.addOverlay({ key: 'urdf_collision', topics: ['robot_description'], label: tr('srf-tf.tf.urdf_collision'), tool: tr('srf-tf.tf.collision'), visible: false });
+  host.addOverlay({ key: 'tf', topics: ['tf', 'tf_static'], label: tr('srf-tf.tf.tf_axes'), color: 'linear-gradient(90deg, #ff4040 33%, #40d040 33% 66%, #4080ff 66%)' });  // x 빨강 · y 초록 · z 파랑
+  host.addOverlay({ key: 'axes', topics: ['tf', 'tf_static'], label: tr('srf-tf.tf.axes'), tool: tr('srf-tf.tf.axes') });
+  host.addOverlay({ key: 'joint_axes', topics: ['joint_states'], label: tr('srf-tf.tf.joint_axes'), tool: tr('srf-tf.tf.joint_axes_2'), visible: false });
   // 그리는 순서는 코어에 있던 그대로 (TF 축 → … → 로봇 모델 → 위치 화살표)
   host.addOverlay({ order: 45, order3d: 30, draw2d: in2d(drawTfAxes), draw3d: in3d(() => { draw3dAxes(); draw3dTfAxes(); draw3dLinkAxes(); }) });
   host.addOverlay({ order: 80, order3d: 40, draw2d: in2d(() => { drawRobotModel2d(); drawRobot(); }), draw3d: in3d(() => { draw3dRobot(); draw3dJointAxes(); draw3dArm(); }) });

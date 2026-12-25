@@ -60,7 +60,7 @@ std::vector<std::string> FrameTree::transform_lines(const std::string& target, c
 std::vector<std::string> FrameTree::describe(const std::string& frame) const {
   std::vector<std::string> out;
   const auto parent = frames_.parent(frame);
-  out.push_back(frame + (parent ? "" : srf_viz::tr("  (root)")));
+  out.push_back(frame + (parent ? "" : srf_viz::tr("srf-tf.common.root")));
   const auto append = [&](const std::string& target) {
     out.emplace_back();
     out.push_back(target + " ← " + frame);

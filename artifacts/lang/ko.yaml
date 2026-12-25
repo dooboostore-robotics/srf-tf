@@ -1,0 +1,18 @@
+extends: default.yaml
+translation:
+  "srf-tf.common.root": "  (루트)"
+  "srf-tf.frames.frames_tf": "좌표계 (TF)"
+  "srf-tf.frames.frames_tf_and_tf_static": "좌표계: %zu개 · 보는 로봇의 tf · tf_static"
+  "srf-tf.frames.no_tf_no_tf_or": "TF 없음 (tf · tf_static이 아직 안 왔다)"
+  "srf-tf.frames.pick_a_frame_enter": "좌표계를 고르세요 (↑↓ Enter)"
+  "srf-tf.tf.axes": "축"
+  "srf-tf.tf.collision": "충돌 모양"
+  "srf-tf.tf.frames": "좌표계"
+  "srf-tf.tf.joint_axes": "관절 축"
+  "srf-tf.tf.joint_axes_2": "관절 축"
+  "srf-tf.tf.pick_a_frame_to_see": "프레임을 고르면 변환이 보인다"
+  "srf-tf.tf.robot_model": "로봇 모양"
+  "srf-tf.tf.tf_axes": "TF 축"
+  "srf-tf.tf.urdf_collision": "충돌 모양 (URDF)"
+  "srf-tf.tf.urdf_visual": "겉모양 (URDF)"
+  "srf-tf.tf.visual": "겉모양"
