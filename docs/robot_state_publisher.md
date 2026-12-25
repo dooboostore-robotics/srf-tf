@@ -1,3 +1,5 @@
+English · [한국어](robot_state_publisher_KO.md)
+
 # robot_state_publisher — TF inside the robot body from a URDF
 
 > **Summary**: Reads the `robot_description` parameter (URDF text) and publishes the `robot_description` topic (latched), `tf_static` for fixed joints, and `tf` for moving joints (every time `joint_states` arrives). Same role as ROS's `robot_state_publisher`.
@@ -58,7 +60,7 @@ flowchart TD
 | Name | Type | Default | Validation | Description |
 |---|---|---|---|---|
 | `robot_description` | string | `""` | Empty or `parse_urdf` succeeds | URDF text. Changing it at runtime rebuilds everything |
-| `publish_tf` · `enable_tf_static` · `enable_robot_description` | bool | `true` | | Publish that topic. Changeable at run time |
+| `publish_tf` · `enable_tf_static` · `enable_robot_description` | bool | `true` | | Publish that topic. Changeable at run time. While `publish_tf` is off, `joint_states` is ignored; a URDF set while a latched topic is off goes out when that topic is switched on |
 
 ## Example
 
@@ -91,7 +93,7 @@ if (!response.results[0].successful) {
 }
 ```
 
-For how to use the parameter services, see [Engine guide: parameter services](https://github.com/dooboostore-robotics/srf-engine/blob/main/docs/README.md#parameter-services). The parsed result is available via `rsp.robot()` (`const UrdfRobot*`, `nullptr` if none).
+(`call_service` and `logger()` are members of your node.) For how to use the parameter services, see [Engine guide: parameter services](https://github.com/dooboostore-robotics/srf-engine/blob/main/docs/README.md#parameter-services). The parsed result is available via `rsp.robot()` (`const UrdfRobot*`, `nullptr` if none).
 
 ## Differences from ROS 2
 
@@ -107,7 +109,7 @@ For how to use the parameter services, see [Engine guide: parameter services](ht
 
 ## Related docs
 
-- [Engine guide: URDF](https://github.com/dooboostore-robotics/srf-engine/blob/main/docs/README.md#urdf) · [TF](https://github.com/dooboostore-robotics/srf-engine/blob/main/docs/README.md#usage)
+- [Engine guide: URDF](https://github.com/dooboostore-robotics/srf-engine/blob/main/docs/README.md#urdf) · [TF](../README.md#usage) · [Architecture](architecture.md)
 - [tf_echo](tf_echo.md) — check the TF you produce
 - [diff_drive_odometry](https://github.com/dooboostore-robotics/srf-localization/blob/main/docs/diff_drive_odometry.md) — `odom → base_footprint`
 

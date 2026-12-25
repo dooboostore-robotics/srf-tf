@@ -65,6 +65,61 @@ function drawTfAxes() {
 
 // odom / odometry/filtered 위치와 방향 (Qt Viz의 분홍/하늘색 화살표).
 
+// 위에서 본 메시: 메시 · 기울기마다 그림을 한 번 만들어 두고, 그릴 때는 자리와 방향 (yaw) 만 바꾼다 — 로봇이 여럿이어도 링크마다 drawImage 한 번이다
+const topImages = new Map();
+const meshIds = new WeakMap();  // 삼각형 배열 → 번호
+let nextMeshId = 0;
+function topImage(triangles, tilt, color) {
+  if (!meshIds.has(triangles)) meshIds.set(triangles, nextMeshId++);
+  const key = `${meshIds.get(triangles)}|${color}|${tilt.flat().map((value) => Math.round(value * 20))}`;  // 팔이 움직이면 약 3° 마다 새로 만든다
+  let image = topImages.get(key);
+  if (image) return image;
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  const faces = triangles.map((triangle) => {
+    const p = triangle.map((v) => tilt.map((row) => row[0] * v[0] + row[1] * v[1] + row[2] * v[2]));
+    for (const [x, y] of p) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    const [ux, uy, uz, vx, vy, vz] = [0, 1, 2].map((k) => p[1][k] - p[0][k]).concat([0, 1, 2].map((k) => p[2][k] - p[0][k]));
+    const up = Math.abs(ux * vy - uy * vx) / (Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) || 1);
+    return { p, z: p[0][2] + p[1][2] + p[2][2], shade: 0.4 + 0.6 * up };  // 위를 보는 면이 밝다
+  }).sort((a, b) => a.z - b.z);
+  const scale = Math.min(1000, 512 / Math.max(x1 - x0, y1 - y0, 1e-3));  // 1 mm 한 칸, 큰 메시는 512 칸까지
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.ceil((x1 - x0) * scale) + 2;
+  canvas.height = Math.ceil((y1 - y0) * scale) + 2;
+  const paint = canvas.getContext('2d');
+  for (const { p, shade } of faces) {
+    paint.fillStyle = paint.strokeStyle = `rgb(${color.map((value) => Math.round(value * shade))})`;
+    paint.beginPath();
+    for (const [x, y] of p) paint.lineTo((x - x0) * scale + 1, (y1 - y) * scale + 1);
+    paint.closePath();
+    paint.fill();
+    paint.stroke();  // 삼각형 사이 실금을 메운다
+  }
+  if (topImages.size > 400) topImages.clear();
+  topImages.set(key, image = { canvas, scale, x0, y1 });
+  return image;
+}
+
+function drawFromAbove(items, base, color, alpha) {
+  context.save();
+  context.globalAlpha = alpha;
+  context.imageSmoothingQuality = 'medium';  // 멀리서 작게 그려도 자글거리지 않게
+  for (const { transform: m, triangles, color: own } of [...items].sort((a, b) => a.transform[2][3] - b.transform[2][3])) {
+    const yaw = Math.atan2(m[1][0], m[0][0]);
+    const c = Math.cos(yaw), s = Math.sin(yaw);
+    const image = topImage(triangles, [0, 1, 2].map((r) => [0, 1, 2].map((k) => (r === 0 ? c * m[0][k] + s * m[1][k] : r === 1 ? c * m[1][k] - s * m[0][k] : m[2][k]))), color ?? own);
+    const [bc, bs] = [Math.cos(base.yaw), Math.sin(base.yaw)];
+    const at = worldToScreen(base.x + bc * m[0][3] - bs * m[1][3], base.y + bs * m[0][3] + bc * m[1][3]);
+    context.save();
+    context.translate(at.x, at.y);
+    context.rotate(-(base.yaw + yaw));
+    context.scale(view.scale / image.scale, view.scale / image.scale);
+    context.drawImage(image.canvas, image.x0 * image.scale - 1, -image.y1 * image.scale - 1);
+    context.restore();
+  }
+  context.restore();
+}
+
 function drawRobotModel2d() {
   if (!state.settings.robot) return;
   const base = frameTransform('base_link');
@@ -108,48 +163,12 @@ function drawRobotModel2d() {
       context.stroke();
     }
   };
-  const drawMesh2d = (items, fill, stroke) => {
-    context.fillStyle = fill;
-    context.strokeStyle = stroke;
-    context.lineWidth = 0.6;
-    const width = canvas.clientWidth / 2;  // DOM 크기 읽기를 삼각형마다 하지 않게 한 번만
-    const height = canvas.clientHeight / 2;
-    const k = view.scale;
-    for (const item of items) {
-      const m = item.transform;
-      for (const triangle of item.triangles) {
-        context.beginPath();
-        for (let v = 0; v < 3; ++v) {
-          const p = triangle[v];
-          const lx = m[0][0] * p[0] + m[0][1] * p[1] + m[0][2] * p[2] + m[0][3];
-          const ly = m[1][0] * p[0] + m[1][1] * p[1] + m[1][2] * p[2] + m[1][3];
-          const sx = width + (base.x + c * lx - s * ly - view.cx) * k;
-          const sy = height - (base.y + s * lx + c * ly - view.cy) * k;
-          if (v === 0) context.moveTo(sx, sy); else context.lineTo(sx, sy);
-        }
-        context.closePath();
-        context.fill();
-        if (stroke) context.stroke();
-      }
-    }
-  };
-  if (state.settings.urdf_visual) {
-    for (const primitive of urdfPrimitives(null, true)) {
-      const arm = isArmLink(primitive.name);
-      const isBase = primitive.name === 'base_link';
-      const fill = isBase ? 'rgba(84, 209, 140, 0.30)'
-                          : arm ? 'rgba(150, 165, 185, 0.20)'
-                                : 'rgba(190, 170, 110, 0.22)';
-      drawPrimitive2d(primitive, fill, isBase ? '#54d18c' : '#b8c2d2');
-    }
-    // 팔 visual은 mesh(위에서 본 삼각형). 3D/MoveIt과 같은 URDF mesh.
-    drawMesh2d(urdfMeshItems(isArmLink, true), 'rgba(150, 165, 185, 0.30)', '');
-  }
+  if (state.settings.urdf_visual) drawFromAbove(host.urdfVisuals(), base, null, 1);  // 3D · MoveIt 과 같은 URDF 메시
   if (state.settings.urdf_collision) {
     for (const primitive of urdfPrimitives(null, false)) {
       drawPrimitive2d(primitive, 'rgba(255, 107, 107, 0.18)', '#ff6b6b');
     }
-    drawMesh2d(urdfMeshItems(null, false), 'rgba(255, 107, 107, 0.18)', '');
+    drawFromAbove(urdfMeshItems(null, false), base, [255, 107, 107], 0.3);
   }
 }
 
@@ -190,22 +209,10 @@ function draw3dRobot() {
   const c = Math.cos(transform.yaw);
   const s = Math.sin(transform.yaw);
   if (state.settings.urdf_visual) {
-    const basePrimitives = urdfPrimitives((name) => !isArmLink(name), true);
-    if (basePrimitives.length === 0 && pose) {
-      draw3dBox(pose.x, pose.y, pose.yaw, 0.28, 0.24, 0.13, '#7f899b');
-    } else {
-      for (const primitive of basePrimitives) {
-        draw3dPrimitive(primitive, transform);
-      }
-    }
-    // 팔 visual: URDF STL mesh. 로딩 전/실패면 기존 primitive/스틱으로 대체.
-    const armMeshes = urdfMeshItems(isArmLink, true);
-    const armPrimitives = armMeshes.length === 0 ? urdfPrimitives(isArmLink, true) : [];
-    if (armMeshes.length > 0) {
-      draw3dMesh(armMeshes, transform);
-    } else if (armPrimitives.length > 0) {
-      for (const primitive of armPrimitives) draw3dPrimitive(primitive, transform);
-    } else {
+    const items = host.urdfVisuals();
+    if (items.length === 0 && pose) draw3dBox(pose.x, pose.y, pose.yaw, 0.28, 0.24, 0.13, '#7f899b');
+    draw3dMesh(items, transform);
+    if (!items.some((item) => isArmLink(item.name))) {  // URDF 가 아직 없으면 팔은 선으로
       const points = [];
       for (const point of armPoints()) {
         const projected = project3d(transform.x + c * point.x - s * point.y,
