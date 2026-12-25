@@ -56,7 +56,7 @@ SRF_TEST(frames_tree_and_screen_follow_real_tf) {
   CHECK(fixed);
 
   drive.press("f");  // 탭 글자 = 바로 그 탭
-  CHECK(drive.shows("메인 › 좌표계 (TF)"));
+  CHECK(drive.shows("Main › Frames (TF)"));
   CHECK(drive.shows("    └ base_link"));
   drive.press("down").press("down").press("down").press("down").press("enter");  // laser
   CHECK(drive.shows("base_link ← laser"));

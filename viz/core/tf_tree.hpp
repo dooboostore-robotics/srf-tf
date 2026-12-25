@@ -11,6 +11,7 @@
 
 #include "srf_engine/math.hpp"
 #include "srf_tf/buffer.hpp"
+#include "srf_engine/util/i18n.hpp"
 
 namespace srf_tf::viz {
 
@@ -53,7 +54,7 @@ inline std::string transform_text(const Buffer& buffer, const std::string& targe
                   t.rotation.z, t.rotation.w);
     return text;
   } catch (const TransformException& e) {
-    return std::string("(") + e.what() + ")";
+    return std::string("(") + srf_engine::i18n::local_message(e) + ")";
   }
 }
 
@@ -63,7 +64,7 @@ inline std::string describe_frame(const Buffer& buffer, const std::string& frame
   if (const auto parent = buffer.parent_of(frame)) {
     out += "\n\n" + *parent + " ← " + frame + "\n" + transform_text(buffer, *parent, frame);
   } else {
-    out += "  (루트)";
+    out += srf_engine::i18n::tr("  (root)");
   }
   if (frame != fixed) out += "\n\n" + fixed + " ← " + frame + "\n" + transform_text(buffer, fixed, frame);
   return out;

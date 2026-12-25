@@ -7,6 +7,7 @@
 
 #include "srf_engine/math.hpp"
 #include "srf_tf/buffer.hpp"
+#include "srf_viz/core/i18n.hpp"
 #include "srf_viz/core/frames.hpp"
 
 namespace srf_tf::viz {
@@ -52,14 +53,14 @@ std::vector<std::string> FrameTree::transform_lines(const std::string& target, c
     std::snprintf(quat, sizeof(quat), "quat %.3f %.3f %.3f %.3f", t.rotation.x, t.rotation.y, t.rotation.z, t.rotation.w);
     return {xyz, angles, quat};
   } catch (const TransformException& e) {
-    return {std::string("(") + e.what() + ")"};
+    return {std::string("(") + srf_engine::i18n::local_message(e) + ")"};
   }
 }
 
 std::vector<std::string> FrameTree::describe(const std::string& frame) const {
   std::vector<std::string> out;
   const auto parent = frames_.parent(frame);
-  out.push_back(frame + (parent ? std::string() : "  (루트)"));
+  out.push_back(frame + (parent ? "" : srf_viz::tr("  (root)")));
   const auto append = [&](const std::string& target) {
     out.emplace_back();
     out.push_back(target + " ← " + frame);

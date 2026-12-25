@@ -36,6 +36,6 @@ SRF_TEST(tf_viz_describe_frame) {
   CHECK(text.find("0.0 0.0 90.0 deg") != std::string::npos);
   CHECK(text.find("map ← base") != std::string::npos);
   CHECK(text.find("xyz  3.000") != std::string::npos);
-  CHECK(srf_tf::viz::describe_frame(buffer, "map", "map").find("루트") != std::string::npos);
+  CHECK(srf_tf::viz::describe_frame(buffer, "map", "map").find("root") != std::string::npos);
   CHECK(srf_tf::viz::transform_text(buffer, "map", "nope").front() == '(');
 }

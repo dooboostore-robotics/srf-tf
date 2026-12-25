@@ -14,6 +14,7 @@
 
 #include "srf_engine/math.hpp"
 #include "srf_engine/urdf.hpp"
+#include "srf_viz/core/i18n.hpp"
 #include "srf_viz/qt/map_view.hpp"
 #include "srf_viz/qt/scene_view.hpp"
 #include "srf_viz/qt/viz_model.hpp"
@@ -88,8 +89,8 @@ void TfPlugin::initialize(VizHost& host) {
   auto* layout = new QVBoxLayout(panel);
   layout->setContentsMargins(8, 8, 8, 8);
   tree_ = new QTreeWidget(panel);
-  tree_->setHeaderLabel("Frames");
-  detail_ = new QLabel("프레임을 고르면 변환이 보인다", panel);
+  tree_->setHeaderLabel(QObject::tr("Frames"));
+  detail_ = new QLabel(QObject::tr("Pick a frame to see its transform"), panel);
   detail_->setTextInteractionFlags(Qt::TextSelectableByMouse);
   detail_->setStyleSheet("font-family: monospace; color: #8e9bb0;");
   layout->addWidget(tree_, 1);
@@ -163,7 +164,7 @@ void TfPlugin::refresh() {
   current = tree_->currentItem();
   detail_->setText(current != nullptr ? QString::fromStdString(describe_frame(host_->model().tf_buffer(), current->text(0).toStdString(),
                                                                               host_->model().fixed_frame()))
-                                      : QString("프레임을 고르면 변환이 보인다"));
+                                      : QObject::tr("Pick a frame to see its transform"));
 }
 
 }  // namespace srf_tf::viz
