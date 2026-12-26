@@ -19,6 +19,7 @@
 #include "srf_viz/qt/scene_view.hpp"
 #include "srf_viz/qt/viz_model.hpp"
 #include "srf_viz/qt/viz_window.hpp"
+#include "srf_viz/qt/translator.hpp"
 #include "core/tf_tree.hpp"
 
 namespace srf_tf::viz {
@@ -89,8 +90,8 @@ void TfPlugin::initialize(VizHost& host) {
   auto* layout = new QVBoxLayout(panel);
   layout->setContentsMargins(8, 8, 8, 8);
   tree_ = new QTreeWidget(panel);
-  tree_->setHeaderLabel(QObject::tr("srf-tf.tf.frames"));
-  detail_ = new QLabel(QObject::tr("srf-tf.tf.pick_a_frame_to_see"), panel);
+  srf_viz::qt::on_language(tree_, [this] { tree_->setHeaderLabel(QObject::tr("srf-tf.tf.frames")); });
+  detail_ = srf_viz::qt::say(new QLabel(panel), "srf-tf.tf.pick_a_frame_to_see");
   detail_->setTextInteractionFlags(Qt::TextSelectableByMouse);
   detail_->setStyleSheet("font-family: monospace; color: #8e9bb0;");
   layout->addWidget(tree_, 1);
