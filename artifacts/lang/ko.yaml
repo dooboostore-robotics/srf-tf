@@ -2,7 +2,7 @@ extends: default.yaml
 translation:
   "srf-tf.common.root": "  (루트)"
   "srf-tf.frames.frames_tf": "좌표계 (TF)"
-  "srf-tf.frames.frames_tf_and_tf_static": "좌표계: %zu개 · 보는 로봇의 tf · tf_static"
+  "srf-tf.frames.frames_tf_and_tf_static": "좌표계: %zu개 · 보는 앱의 tf · tf_static"
   "srf-tf.frames.no_tf_no_tf_or": "TF 없음 (tf · tf_static이 아직 안 왔다)"
   "srf-tf.frames.pick_a_frame_enter": "좌표계를 고르세요 (↑↓ Enter)"
   "srf-tf.tf.axes": "축"
