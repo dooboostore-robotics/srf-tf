@@ -135,7 +135,7 @@ auto p = buffer.transform(point_stamped, "map");                  // PointStampe
 
 | 뷰어 | Target | 등록 |
 |---|---|---|
-| 웹 | `srf_tf::viz_web` | `srf_tf::viz::register_web_plugins(registry, {"tf"})` (`srf_tf_web_plugins.hpp`) — TF 프레임 축과 URDF 로봇 모델 (visual · collision · 링크 축 · 관절 축) 을 2D · 3D 화면에 그리고 Visual / Collision / Axes / Joint Axes 버튼을 단다. 그리기만 한다: TF 버퍼와 URDF 해석은 srf-viz 코어가 가진다 (`tf` · `tf_static` · `robot_description` · `joint_states` 도 코어가 중계) (`viz/web/index.ts` 를 `artifacts/viz/web/srf_tf.js` 로 지은 것, 패널 없음). 3D 화면에서는 프레임 높이 (z) 에 그린다 (바닥 프레임은 4 cm 띄움, 기울기는 안 본다) |
+| 웹 | `srf_tf::viz_web` | `srf_tf::viz::register_web_plugins(registry, {"tf"})` (`srf_tf_web_plugins.hpp`) — TF 프레임 축과 URDF 로봇 모델 (visual · collision · 링크 축 · 관절 축) 을 2D · 3D 화면에 그리고 Visual / Collision / Axes / Joint Axes 버튼을 단다. 그리기만 한다: TF 버퍼와 URDF 해석은 srf-viz 코어가 가진다 (`tf` · `tf_static` · `robot_description` · `joint_states` 도 코어가 중계) (`viz/web/front/index.ts` 를 `artifacts/viz/web/srf_tf.js` 로 지은 것, 패널 없음). 3D 화면에서는 프레임 높이 (z) 에 그린다 (바닥 프레임은 4 cm 띄움, 기울기는 안 본다) |
 | Qt | `srf_tf::viz_qt` | `srf_tf::viz::register_qt_plugins(registry, {"tf"})` (`srf_tf_qt_plugins.hpp`) — 프레임 트리와, 고른 프레임의 변환 (부모 기준 · 고정 프레임 기준). 2D 지도에 위에서 본 URDF 모양을 더한다 (메시는 거기 안 그린다). TF 축과 3D 로봇 모델은 srf-viz 가 그린다 |
 | 터미널 | `srf_tf::viz_tui` | `srf_tf::viz::FramesTuiPlugin` (`tui/frames_plugin.hpp`, id `tf`, 메인 메뉴 키 `f`) — 보고 있는 로봇의 프레임 트리 |
 

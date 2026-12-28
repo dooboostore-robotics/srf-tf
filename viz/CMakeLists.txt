@@ -29,7 +29,7 @@ if(TARGET srf_viz::web AND NOT TARGET srf_tf_viz_web)
   target_link_libraries(srf_tf_viz_web PUBLIC srf_viz::web)
   target_compile_definitions(srf_tf_viz_web PRIVATE SRF_TF_VIZ_WEB_WWW="${CMAKE_CURRENT_SOURCE_DIR}/../artifacts/viz/web")
   target_compile_options(srf_tf_viz_web PRIVATE -Wall -Wextra -Wpedantic)
-  srf_viz_web_library(srf_tf_viz_web)  # web/*.ts → ../artifacts/viz/web/srf_tf.js
+  srf_viz_web_library(srf_tf_viz_web)  # web/front/*.ts → ../artifacts/viz/web/srf_tf.js
   find_program(NODE_EXECUTABLE node)
   if(SRF_TF_VIZ_BUILD_TESTS AND NODE_EXECUTABLE)  # TypeScript 를 바로 읽는 node (22.18 부터)
     get_target_property(_srf_tf_viz_dir srf_viz_web_core SOURCE_DIR)
