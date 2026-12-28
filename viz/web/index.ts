@@ -8,6 +8,9 @@ type Primitive = ReturnType<SrfViz.Host['urdfPrimitives']>[number];
 let host: SrfViz.Host;
 let context: CanvasRenderingContext2D, context3d: CanvasRenderingContext2D, view: SrfViz.View2d['view'], worldToScreen: SrfViz.View2d['worldToScreen'], project3d: SrfViz.View3d['project3d'];  // 지금 그리는 화면의 것
 
+// 로봇의 링크를 재는 자리: 뿌리 링크 (urdfLinkFrames 의 첫째: base_link, 없으면 world …) 의 TF
+const robotBase = () => host.frameTransform(host.urdfLinkFrames()[0]?.name ?? 'base_link') || { x: 0, y: 0, z: 0, yaw: 0 };
+
 // Qt Viz와 같이 모든 TF 프레임의 x/y 축을 그린다 (2D 맵 뷰).
 function drawTfAxes() {
   if (!host.settings.tf) return;
@@ -174,7 +177,7 @@ function drawRobot() {
 function draw3dRobot() {
   if (!host.settings.robot) return;
   const pose = host.robotPose();
-  const transform = host.frameTransform('base_link') || { x: 0, y: 0, z: 0, yaw: 0 };
+  const transform = robotBase();
   const c = Math.cos(transform.yaw);
   const s = Math.sin(transform.yaw);
   if (host.settings.urdf_visual) {
@@ -220,7 +223,7 @@ function draw3dRobot() {
 function draw3dArm() {
   const arm = host.armPoints();
   if (arm.length === 0) return;
-  const transform = host.frameTransform('base_link') || { x: 0, y: 0, z: 0, yaw: 0 };
+  const transform = robotBase();
   const c = Math.cos(transform.yaw);
   const s = Math.sin(transform.yaw);
   const tcp = arm[arm.length - 1];
@@ -235,7 +238,7 @@ function draw3dArm() {
 
 function draw3dLinkAxes() {
   if (!host.settings.axes) return;
-  const transform = host.frameTransform('base_link') || { x: 0, y: 0, z: 0, yaw: 0 };
+  const transform = robotBase();
   const c = Math.cos(transform.yaw);
   const s = Math.sin(transform.yaw);
   for (const frame of host.urdfLinkFrames()) {
@@ -281,7 +284,7 @@ function draw3dAxes() {
 
 function draw3dJointAxes() {
   if (!host.settings.joint_axes) return;
-  const transform = host.frameTransform('base_link') || { x: 0, y: 0, z: 0, yaw: 0 };
+  const transform = robotBase();
   const c = Math.cos(transform.yaw);
   const s = Math.sin(transform.yaw);
   const toWorld = (point: { x: number; y: number; z: number }) => ({

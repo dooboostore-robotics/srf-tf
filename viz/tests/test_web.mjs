@@ -47,4 +47,12 @@ const L = 0.12;
 });
 near(draw(['tf'], 'draw2d')[4][0], [1.3, 2], 'hand (2D)');
 
+// 뿌리가 base_link 가 아닌 로봇은 그 뿌리의 자리에 (Qt 는 링크마다 TF 로 놓는다)
+const model = () => { models = []; draw(['robot', 'urdf_visual'], 'draw3d'); return models[0]; };
+links = ['base_link', 'shoulder'];
+near([model().x, model().y, model().yaw], [1, 2, Math.PI / 2], 'base_link 로봇');
+state.tf.clear();
+applyTransforms([link('map', 'world', [3, 4, 0.2])], state.tf);
+links = ['world', 'arm'];
+near([model().x, model().y, model().z], [3, 4, 0.2], 'world 로봇');
 console.log('test_web ok');

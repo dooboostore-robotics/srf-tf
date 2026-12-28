@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - Web: the axes of a tilted TF frame (the links of an arm, a camera) are drawn at their place and in their direction; roll and pitch were left out along the whole chain.
+- Web: a robot whose root link is not `base_link` (an arm fixed to `world`) is drawn at the place of its root in TF, as in Qt; it was drawn at the origin of the map.
 
 ### Changed
 
