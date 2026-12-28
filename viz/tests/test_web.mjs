@@ -5,8 +5,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const viz = resolve(process.argv[2]);
-const { state } = await import(viz + '/src-web/src/utils/state.ts');
-const { applyTransforms, frameTransform, frameTransform3d } = await import(viz + '/src-web/src/utils/transforms.ts');
+const { state } = await import(viz + '/src/web/front/src/utils/state.ts');
+const { applyTransforms, frameTransform, frameTransform3d } = await import(viz + '/src/web/front/src/utils/transforms.ts');
 const built = readFileSync(process.argv[3] ?? new URL('../../artifacts/viz/web/srf_tf.js', import.meta.url), 'utf8').replaceAll('"/i18n.js"', '"data:text/javascript,export const t = (key) => key"');
 const { plugins } = await import('data:text/javascript,' + encodeURIComponent(built));
 
