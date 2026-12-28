@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- Web: the axes of a tilted TF frame (the links of an arm, a camera) are drawn at their place and in their direction; roll and pitch were left out along the whole chain.
+
 ### Changed
 
 - The web plugin is written in TypeScript (`viz/web/index.ts`) and built into one file, `artifacts/viz/web/srf_tf.js`, served as `/srf_tf.js` (was `/plugins/tf.js`). It looks and works as before, and needs a srf-viz with `srf_viz_web_library`.

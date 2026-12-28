@@ -13,21 +13,19 @@ function drawTfAxes() {
   if (!host.settings.tf) return;
   context.lineWidth = 1.2;
   for (const frame of host.tfFrames()) {
-    const pose = host.frameTransform(frame);
-    if (!pose) continue;
-    const origin = worldToScreen(pose.x, pose.y);
-    const cos = Math.cos(pose.yaw);
-    const sin = Math.sin(pose.yaw);
+    const at = host.frameTransform3d(frame);
+    if (!at) continue;
+    const origin = worldToScreen(at.t[0], at.t[1]);
     const size = Math.max(0.12 * view.scale, 4);
     context.strokeStyle = 'rgba(255, 90, 90, 0.9)';
     context.beginPath();
     context.moveTo(origin.x, origin.y);
-    context.lineTo(origin.x + cos * size, origin.y - sin * size);
+    context.lineTo(origin.x + at.r[0] * size, origin.y - at.r[3] * size);
     context.stroke();
     context.strokeStyle = 'rgba(90, 235, 120, 0.9)';
     context.beginPath();
     context.moveTo(origin.x, origin.y);
-    context.lineTo(origin.x - sin * size, origin.y - cos * size);
+    context.lineTo(origin.x + at.r[1] * size, origin.y - at.r[4] * size);
     context.stroke();
     if (frame === 'map' || frame === 'odom' || view.scale >= 90) {
       context.fillStyle = 'rgba(190, 200, 215, 0.9)';
@@ -313,21 +311,17 @@ function draw3dJointAxes() {
   }
 }
 
-// 3D: TF 프레임 축 — 프레임의 높이 (z) 에 그린다. 바닥에 있는 프레임은 바닥에 묻히지 않게 4 cm 띄운다 (기울기는 보지 않는다).
-
+// 3D: TF 프레임 축 — 프레임의 높이 (z) 에 그린다. 바닥에 있는 프레임은 바닥에 묻히지 않게 4 cm 띄운다.
 function draw3dTfAxes() {
   if (!host.settings.tf) return;
   context3d.lineWidth = 1.4;
   for (const frame of host.tfFrames()) {
-    const pose = host.frameTransform(frame);
-    if (!pose) continue;
-    const z = Math.max(pose.z || 0, 0.04);
-    const origin = project3d(pose.x, pose.y, z);
+    const at = host.frameTransform3d(frame);
+    if (!at) continue;
+    const [x, y] = at.t, z = Math.max(at.t[2], 0.04);
+    const origin = project3d(x, y, z);
     if (!origin) continue;
-    const cos = Math.cos(pose.yaw);
-    const sin = Math.sin(pose.yaw);
-    const xEnd = project3d(pose.x + cos * 0.12, pose.y + sin * 0.12, z);
-    const yEnd = project3d(pose.x - sin * 0.12, pose.y + cos * 0.12, z);
+    const [xEnd, yEnd] = [0, 1].map((axis) => project3d(x + at.r[axis] * 0.12, y + at.r[3 + axis] * 0.12, z + at.r[6 + axis] * 0.12));
     if (xEnd) {
       context3d.strokeStyle = 'rgba(255, 90, 90, 0.9)';
       context3d.beginPath(); context3d.moveTo(origin.x, origin.y); context3d.lineTo(xEnd.x, xEnd.y); context3d.stroke();
