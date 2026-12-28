@@ -6,7 +6,7 @@
 
 namespace srf_tf::viz {
 
-TfWebPlugin::TfWebPlugin() : VizWebPlugin({"tf", "TF", "/plugins/tf.js"}) {}
+TfWebPlugin::TfWebPlugin() : VizWebPlugin({"tf", "TF", "/srf_tf.js"}) {}
 
 void TfWebPlugin::configure(srf_viz::web::VizWebHost& host) {
   host.add_www(SRF_TF_VIZ_WEB_WWW);

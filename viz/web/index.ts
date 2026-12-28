@@ -1,46 +1,19 @@
 // TF · 로봇 모델 표시 (srf-tf): TF 프레임 축, URDF 로봇 모델 (visual · collision · 링크 축 · 관절 축), 로봇 위치 화살표.
 // TF 버퍼와 URDF 해석은 srf-viz 코어가 가진다 (tf · tf_static · robot_description · joint_states 를 코어가 받고, 다른 패널도 쓴다).
 // 여기서는 그리기만 한다. 켜고 끄기 key: robot · urdf_visual · urdf_collision · tf · axes · joint_axes (MoveIt 패널도 읽는다)
-// ---- srf-viz 코어 app.js 에서 옮긴 그리기 함수가 그대로 돌게, 코어의 전역 이름을 host 로 잇는다 ----
-import { t } from '../i18n.js';
-let host = null;
-let state = null;  // settings · latest · tf — 코어 state 와 같은 모양
-let context = null, context3d = null, view = null, worldToScreen = null, project3d = null, canvas = null;
-const robotPose = (...args) => host.robotPose(...args);
-const frameTransform = (...args) => host.frameTransform(...args);
-const mat4Apply = (...args) => host.mat4Apply(...args);
-const armPoints = (...args) => host.armPoints(...args);
-const urdfJointAxes = (...args) => host.urdfJointAxes(...args);
-const urdfPrimitives = (...args) => host.urdfPrimitives(...args);
-const urdfLinkFrames = (...args) => host.urdfLinkFrames(...args);
-const urdfMeshItems = (...args) => host.urdfMeshItems(...args);
-const isArmLink = (...args) => host.isArmLink(...args);
-const draw3dBox = (...args) => host.draw.box3d(...args);
-const draw3dPrimitive = (...args) => host.draw.primitive3d(...args);
-const draw3dMesh = (...args) => host.draw.mesh3d(...args);
-function bindHost(viewerHost) {
-  host = viewerHost;
-  state = { settings: host.settings, latest: { get: host.latest }, tf: { keys: () => host.tfFrames().values() } };
-}
-const in2d = (draw) => (ctx, info) => {
-  context = ctx;
-  worldToScreen = info.worldToScreen;
-  view = info.view;
-  canvas = { clientWidth: info.width, clientHeight: info.height };
-  draw();
-};
-const in3d = (draw) => (ctx, info) => {
-  context3d = ctx;
-  project3d = info.project3d;
-  draw();
-};
+import { t } from 'srf-viz/i18n';
+
+type Visuals = ReturnType<SrfViz.Host['urdfVisuals']>;
+type Primitive = ReturnType<SrfViz.Host['urdfPrimitives']>[number];
+let host: SrfViz.Host;
+let context: CanvasRenderingContext2D, context3d: CanvasRenderingContext2D, view: SrfViz.View2d['view'], worldToScreen: SrfViz.View2d['worldToScreen'], project3d: SrfViz.View3d['project3d'];  // 지금 그리는 화면의 것
 
 // Qt Viz와 같이 모든 TF 프레임의 x/y 축을 그린다 (2D 맵 뷰).
 function drawTfAxes() {
-  if (!state.settings.tf) return;
+  if (!host.settings.tf) return;
   context.lineWidth = 1.2;
-  for (const frame of state.tf.keys()) {
-    const pose = frameTransform(frame);
+  for (const frame of host.tfFrames()) {
+    const pose = host.frameTransform(frame);
     if (!pose) continue;
     const origin = worldToScreen(pose.x, pose.y);
     const cos = Math.cos(pose.yaw);
@@ -63,14 +36,11 @@ function drawTfAxes() {
     }
   }
 }
-
-// odom / odometry/filtered 위치와 방향 (Qt Viz의 분홍/하늘색 화살표).
-
 // 위에서 본 메시: 메시 · 기울기마다 그림을 한 번 만들어 두고, 그릴 때는 자리와 방향 (yaw) 만 바꾼다 — 로봇이 여럿이어도 링크마다 drawImage 한 번이다
-const topImages = new Map();
-const meshIds = new WeakMap();  // 삼각형 배열 → 번호
+const topImages = new Map<string, { canvas: HTMLCanvasElement; scale: number; x0: number; y1: number }>();
+const meshIds = new WeakMap<Visuals[number]['triangles'], number>();  // 삼각형 배열 → 번호
 let nextMeshId = 0;
-function topImage(triangles, tilt, color) {
+function topImage(triangles: Visuals[number]['triangles'], tilt: number[][], color: number[]) {
   if (!meshIds.has(triangles)) meshIds.set(triangles, nextMeshId++);
   const key = `${meshIds.get(triangles)}|${color}|${tilt.flat().map((value) => Math.round(value * 20))}`;  // 팔이 움직이면 약 3° 마다 새로 만든다
   let image = topImages.get(key);
@@ -87,7 +57,7 @@ function topImage(triangles, tilt, color) {
   const canvas = document.createElement('canvas');
   canvas.width = Math.ceil((x1 - x0) * scale) + 2;
   canvas.height = Math.ceil((y1 - y0) * scale) + 2;
-  const paint = canvas.getContext('2d');
+  const paint = canvas.getContext('2d')!;
   for (const { p, shade } of faces) {
     paint.fillStyle = paint.strokeStyle = `rgb(${color.map((value) => Math.round(value * shade))})`;
     paint.beginPath();
@@ -101,14 +71,14 @@ function topImage(triangles, tilt, color) {
   return image;
 }
 
-function drawFromAbove(items, base, color, alpha) {
+function drawFromAbove(items: Visuals, base: { x: number; y: number; yaw: number }, color: number[] | null, alpha: number) {
   context.save();
   context.globalAlpha = alpha;
   context.imageSmoothingQuality = 'medium';  // 멀리서 작게 그려도 자글거리지 않게
   for (const { transform: m, triangles, color: own } of [...items].sort((a, b) => a.transform[2][3] - b.transform[2][3])) {
     const yaw = Math.atan2(m[1][0], m[0][0]);
     const c = Math.cos(yaw), s = Math.sin(yaw);
-    const image = topImage(triangles, [0, 1, 2].map((r) => [0, 1, 2].map((k) => (r === 0 ? c * m[0][k] + s * m[1][k] : r === 1 ? c * m[1][k] - s * m[0][k] : m[2][k]))), color ?? own);
+    const image = topImage(triangles, [0, 1, 2].map((r) => [0, 1, 2].map((k) => (r === 0 ? c * m[0][k] + s * m[1][k] : r === 1 ? c * m[1][k] - s * m[0][k] : m[2][k]))), (color ?? own)!);
     const [bc, bs] = [Math.cos(base.yaw), Math.sin(base.yaw)];
     const at = worldToScreen(base.x + bc * m[0][3] - bs * m[1][3], base.y + bs * m[0][3] + bc * m[1][3]);
     context.save();
@@ -122,15 +92,15 @@ function drawFromAbove(items, base, color, alpha) {
 }
 
 function drawRobotModel2d() {
-  if (!state.settings.robot) return;
-  const base = frameTransform('base_link');
+  if (!host.settings.robot) return;
+  const base = host.frameTransform('base_link');
   if (!base) return;
   const c = Math.cos(base.yaw);
   const s = Math.sin(base.yaw);
-  const toScreen = (point) => worldToScreen(
+  const toScreen = (point: number[]) => worldToScreen(
       base.x + c * point[0] - s * point[1],
       base.y + s * point[0] + c * point[1]);
-  const drawPrimitive2d = (primitive, fill, stroke) => {
+  const drawPrimitive2d = (primitive: Primitive, fill: string, stroke: string) => {
     if (primitive.type === 'box') {
       // urdfPrimitives의 corners 순서: z가 +인 1,3,5,7이 위쪽 면이다.
       const top = [1, 3, 7, 5].map((index) => toScreen(primitive.corners[index]));
@@ -144,7 +114,7 @@ function drawRobotModel2d() {
       context.lineWidth = 1;
       context.stroke();
     } else if (primitive.type === 'cylinder') {
-      const center = mat4Apply(primitive.transform, [0, 0, 0]);
+      const center = host.mat4Apply(primitive.transform, [0, 0, 0]);
       const screen = toScreen(center);
       context.beginPath();
       context.arc(screen.x, screen.y, Math.max(1, primitive.radius * view.scale), 0, Math.PI * 2);
@@ -164,18 +134,18 @@ function drawRobotModel2d() {
       context.stroke();
     }
   };
-  if (state.settings.urdf_visual) drawFromAbove(host.urdfVisuals(), base, null, 1);  // 3D · MoveIt 과 같은 URDF 메시
-  if (state.settings.urdf_collision) {
-    for (const primitive of urdfPrimitives(null, false)) {
+  if (host.settings.urdf_visual) drawFromAbove(host.urdfVisuals(), base, null, 1);  // 3D · MoveIt 과 같은 URDF 메시
+  if (host.settings.urdf_collision) {
+    for (const primitive of host.urdfPrimitives(null, false)) {
       drawPrimitive2d(primitive, 'rgba(255, 107, 107, 0.18)', '#ff6b6b');
     }
-    drawFromAbove(urdfMeshItems(null, false), base, [255, 107, 107], 0.3);
+    drawFromAbove(host.urdfMeshItems(null, false), base, [255, 107, 107], 0.3);
   }
 }
 
 function drawRobot() {
-  if (!state.settings.robot) return;
-  const pose = robotPose();
+  if (!host.settings.robot) return;
+  const pose = host.robotPose();
   if (!pose) return;
   const screen = worldToScreen(pose.x, pose.y);
   context.save();
@@ -190,7 +160,7 @@ function drawRobot() {
   context.fillStyle = '#54d18c';
   context.fill();
   context.restore();
-  if (state.settings.tf) {
+  if (host.settings.tf) {
     const size = 28;
     context.strokeStyle = '#ff6b6b';
     context.beginPath(); context.moveTo(screen.x, screen.y);
@@ -204,18 +174,18 @@ function drawRobot() {
 }
 
 function draw3dRobot() {
-  if (!state.settings.robot) return;
-  const pose = robotPose();
-  const transform = frameTransform('base_link') || { x: 0, y: 0, yaw: 0 };
+  if (!host.settings.robot) return;
+  const pose = host.robotPose();
+  const transform = host.frameTransform('base_link') || { x: 0, y: 0, z: 0, yaw: 0 };
   const c = Math.cos(transform.yaw);
   const s = Math.sin(transform.yaw);
-  if (state.settings.urdf_visual) {
+  if (host.settings.urdf_visual) {
     const items = host.urdfVisuals();
-    if (items.length === 0 && pose) draw3dBox(pose.x, pose.y, pose.yaw, 0.28, 0.24, 0.13, '#7f899b');
-    draw3dMesh(items, transform);
-    if (!items.some((item) => isArmLink(item.name))) {  // URDF 가 아직 없으면 팔은 선으로
+    if (items.length === 0 && pose) host.draw.box3d(pose.x, pose.y, pose.yaw, 0.28, 0.24, 0.13, '#7f899b');
+    host.draw.mesh3d(items, transform);
+    if (!items.some((item) => host.isArmLink(item.name))) {  // URDF 가 아직 없으면 팔은 선으로
       const points = [];
-      for (const point of armPoints()) {
+      for (const point of host.armPoints()) {
         const projected = project3d(transform.x + c * point.x - s * point.y,
                                    transform.y + s * point.x + c * point.y, (transform.z || 0) + point.z);
         if (projected) points.push(projected);
@@ -236,23 +206,23 @@ function draw3dRobot() {
       }
     }
   }
-  if (state.settings.urdf_collision) {
+  if (host.settings.urdf_collision) {
     // base + arm collision primitive 전부
-    for (const primitive of urdfPrimitives(null, false)) {
-      draw3dPrimitive(primitive, transform);
+    for (const primitive of host.urdfPrimitives(null, false)) {
+      host.draw.primitive3d(primitive, transform);
     }
     // mesh collision 은 반투명 빨강으로 겹쳐 보여준다
-    const collisionMeshes = urdfMeshItems(null, false);
+    const collisionMeshes = host.urdfMeshItems(null, false);
     if (collisionMeshes.length > 0) {
-      draw3dMesh(collisionMeshes, transform, { color: [255, 107, 107], alpha: 0.30 });
+      host.draw.mesh3d(collisionMeshes, transform, { color: [255, 107, 107], alpha: 0.30 });
     }
   }
 }
 
 function draw3dArm() {
-  const arm = armPoints();
+  const arm = host.armPoints();
   if (arm.length === 0) return;
-  const transform = frameTransform('base_link') || { x: 0, y: 0, yaw: 0 };
+  const transform = host.frameTransform('base_link') || { x: 0, y: 0, z: 0, yaw: 0 };
   const c = Math.cos(transform.yaw);
   const s = Math.sin(transform.yaw);
   const tcp = arm[arm.length - 1];
@@ -266,11 +236,11 @@ function draw3dArm() {
 }
 
 function draw3dLinkAxes() {
-  if (!state.settings.axes) return;
-  const transform = frameTransform('base_link') || { x: 0, y: 0, yaw: 0 };
+  if (!host.settings.axes) return;
+  const transform = host.frameTransform('base_link') || { x: 0, y: 0, z: 0, yaw: 0 };
   const c = Math.cos(transform.yaw);
   const s = Math.sin(transform.yaw);
-  for (const frame of urdfLinkFrames()) {
+  for (const frame of host.urdfLinkFrames()) {
     if (frame.name === 'base_link') continue;
     const x = transform.x + c * frame.point[0] - s * frame.point[1];
     const y = transform.y + s * frame.point[0] + c * frame.point[1];
@@ -281,7 +251,7 @@ function draw3dLinkAxes() {
       [project3d(x + 0.03, y, z), '#ff6b6b'],
       [project3d(x, y + 0.03, z), '#54d18c'],
       [project3d(x, y, z + 0.03), '#6aa9ff'],
-    ];
+    ] as const;
     context3d.lineWidth = 1;
     for (const [end, color] of axes) {
       if (!end) continue;
@@ -292,14 +262,14 @@ function draw3dLinkAxes() {
 }
 
 function draw3dAxes() {
-  if (!state.settings.axes) return;
+  if (!host.settings.axes) return;
   const origin = project3d(0, 0, 0);
   if (!origin) return;
   const axes = [
     [project3d(0.6, 0, 0), '#ff6b6b'],
     [project3d(0, 0.6, 0), '#54d18c'],
     [project3d(0, 0, 0.6), '#6aa9ff'],
-  ];
+  ] as const;
   context3d.lineWidth = 2;
   for (const [point, color] of axes) {
     if (!point) continue;
@@ -312,17 +282,17 @@ function draw3dAxes() {
 }
 
 function draw3dJointAxes() {
-  if (!state.settings.joint_axes) return;
-  const transform = frameTransform('base_link') || { x: 0, y: 0, yaw: 0 };
+  if (!host.settings.joint_axes) return;
+  const transform = host.frameTransform('base_link') || { x: 0, y: 0, z: 0, yaw: 0 };
   const c = Math.cos(transform.yaw);
   const s = Math.sin(transform.yaw);
-  const toWorld = (point) => ({
+  const toWorld = (point: { x: number; y: number; z: number }) => ({
     x: transform.x + c * point.x - s * point.y,
     y: transform.y + s * point.x + c * point.y,
     z: (transform.z || 0) + point.z,
   });
   context3d.lineWidth = 2;
-  for (const joint of urdfJointAxes()) {
+  for (const joint of host.urdfJointAxes()) {
     const point = joint.point;
     const origin = project3d(toWorld(point).x, toWorld(point).y, toWorld(point).z);
     if (!origin) continue;
@@ -346,10 +316,10 @@ function draw3dJointAxes() {
 // 3D: TF 프레임 축 — 프레임의 높이 (z) 에 그린다. 바닥에 있는 프레임은 바닥에 묻히지 않게 4 cm 띄운다 (기울기는 보지 않는다).
 
 function draw3dTfAxes() {
-  if (!state.settings.tf) return;
+  if (!host.settings.tf) return;
   context3d.lineWidth = 1.4;
-  for (const frame of state.tf.keys()) {
-    const pose = frameTransform(frame);
+  for (const frame of host.tfFrames()) {
+    const pose = host.frameTransform(frame);
     if (!pose) continue;
     const z = Math.max(pose.z || 0, 0.04);
     const origin = project3d(pose.x, pose.y, z);
@@ -374,8 +344,11 @@ function draw3dTfAxes() {
   }
 }
 
-export function init(viewerHost) {
-  bindHost(viewerHost);
+const in2d = (draw: () => void) => (ctx: CanvasRenderingContext2D, info: SrfViz.View2d) => { context = ctx; ({ view, worldToScreen } = info); draw(); };
+const in3d = (draw: () => void) => (ctx: CanvasRenderingContext2D, info: SrfViz.View3d) => { context3d = ctx; project3d = info.project3d; draw(); };
+
+function tf(viewerHost: SrfViz.Host) {
+  host = viewerHost;
   // 켜고 끄기 칸 (그리기 함수가 state.settings 로 읽는다) — tool 은 위쪽 도구 버튼
   host.addOverlay({ key: 'robot', topics: ['robot_description'], label: t('srf-tf.tf.robot_model') });
   host.addOverlay({ key: 'urdf_visual', topics: ['robot_description'], label: t('srf-tf.tf.urdf_visual'), tool: t('srf-tf.tf.visual') });
@@ -387,3 +360,5 @@ export function init(viewerHost) {
   host.addOverlay({ order: 45, order3d: 30, draw2d: in2d(drawTfAxes), draw3d: in3d(() => { draw3dAxes(); draw3dTfAxes(); draw3dLinkAxes(); }) });
   host.addOverlay({ order: 80, order3d: 40, draw2d: in2d(() => { drawRobotModel2d(); drawRobot(); }), draw3d: in3d(() => { draw3dRobot(); draw3dJointAxes(); draw3dArm(); }) });
 }
+
+export const plugins = { tf };
