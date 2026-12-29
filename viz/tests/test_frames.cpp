@@ -55,7 +55,7 @@ SRF_TEST(frames_tree_and_screen_follow_real_tf) {
   for (const auto& line : laser) fixed = fixed || line.find("xyz  3.200 0.000 0.000 m") != std::string::npos;  // map ← laser = 1 + 2 + 0.2
   CHECK(fixed);
 
-  drive.press("f");  // 탭 글자 = 바로 그 탭
+  drive.open_tab("f");
   CHECK(drive.shows("Main › Frames (TF)"));
   CHECK(drive.shows("    └ base_link"));
   drive.press("down").press("down").press("down").press("down").press("enter");  // laser
