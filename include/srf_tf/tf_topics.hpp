@@ -7,7 +7,6 @@
 #include "srf_engine/node.hpp"
 #include "srf_engine/qos.hpp"
 #include "srf_tf/buffer.hpp"
-#include "srf_engine/topic.hpp"
 
 namespace srf_tf {
 
