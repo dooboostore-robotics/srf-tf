@@ -76,13 +76,30 @@ void draw_urdf_2d(QPainter& painter, const std::function<QPointF(double, double)
 
 }  // namespace
 
-TfPlugin::TfPlugin() : VizPlugin({"tf", "TF", "1.0", {"tf"}}) {}
+TfPlugin::TfPlugin(bool with_frames) : VizPlugin({with_frames ? "tf_frames" : "tf", "TF", "1.0", {"tf"}}), with_frames_(with_frames) {}
 TfPlugin::~TfPlugin() { shutdown(); }
 
 void TfPlugin::initialize(VizHost& host) {
   if (active_) return;
   host_ = &host;
-  dock_ = new QDockWidget("TF", &host.window());
+  for (const char* key : {"model", "collision", "axes", "joint_axes"}) host.add_display_tool(key);
+  if (with_frames_) add_frames();
+
+  // 2D 지도에 URDF 로봇 모양 (web 'Robot model' 2D). 켜고 끄기는 3D 화면의 같은 단추 (Visual = model, Collision = collision) 를 따른다.
+  const QPointer<TfPlugin> guard(this);
+  host.map_view().add_overlay([guard](QPainter& painter, const std::function<QPointF(double, double)>& at, double zoom) {
+    if (!guard || !guard->active_) return;
+    const auto& map = guard->host_->map_view();
+    const bool visual = map.draws("model"), collision = map.draws("collision");
+    if (!visual && !collision) return;
+    if (const auto* robot = guard->robot()) draw_urdf_2d(painter, at, zoom, *robot, guard->host_->model().tf_buffer(), visual, collision);
+  });
+
+  active_ = true;
+}
+
+void TfPlugin::add_frames() {
+  dock_ = new QDockWidget("TF", &host_->window());
   dock_->setObjectName("tfDock");
   dock_->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea | Qt::BottomDockWidgetArea);
   dock_->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable | QDockWidget::DockWidgetClosable);
@@ -97,22 +114,10 @@ void TfPlugin::initialize(VizHost& host) {
   layout->addWidget(tree_, 1);
   layout->addWidget(detail_);
   dock_->setWidget(panel);
-  host.add_dock(dock_, Qt::RightDockWidgetArea);
-
-  // 2D 지도에 URDF 로봇 모양 (web 'Robot model' 2D). 켜고 끄기는 3D 화면의 같은 단추 (Visual = model, Collision = collision) 를 따른다.
-  const QPointer<TfPlugin> guard(this);
-  host.map_view().add_overlay([guard](QPainter& painter, const std::function<QPointF(double, double)>& at, double zoom) {
-    if (!guard || !guard->active_) return;
-    auto& scene = guard->host_->scene();
-    const bool visual = scene.enabled("model"), collision = scene.enabled("collision");
-    if (!visual && !collision) return;
-    if (const auto* robot = guard->robot()) draw_urdf_2d(painter, at, zoom, *robot, guard->host_->model().tf_buffer(), visual, collision);
-  });
-
+  host_->add_dock(dock_, Qt::RightDockWidgetArea);
   timer_ = new QTimer(this);
   connect(timer_, &QTimer::timeout, this, &TfPlugin::refresh);
   timer_->start(500);
-  active_ = true;
   refresh();
 }
 
