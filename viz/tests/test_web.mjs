@@ -5,18 +5,17 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const viz = resolve(process.argv[2]);
-const { state } = await import(viz + '/src/web/front/src/utils/state.ts');
-const { applyTransforms, frameTransform, frameTransform3d } = await import(viz + '/src/web/front/src/utils/transforms.ts');
+const { AppState } = await import(viz + '/src/web/front/src/models/AppState.ts');
 const built = readFileSync(process.argv[3] ?? new URL('../../artifacts/viz/web/srf_tf.js', import.meta.url), 'utf8').replaceAll('"/i18n.js"', '"data:text/javascript,export const t = (key) => key"');
-const { plugins } = await import('data:text/javascript,' + encodeURIComponent(built));
+const { tf } = (await import('data:text/javascript,' + encodeURIComponent(built))).default;
 
-const overlays = [], settings = {};
+const state = new AppState(), settings = {};
 let links = [], models = [];
-plugins.tf({
-  addOverlay: (overlay) => overlays.push(overlay), settings, onTopic() {}, tfFrames: () => [...state.tf.keys()], frameTransform, frameTransform3d,
+const { overlays } = tf({
+  window: {}, settings, tfFrames: () => ['base_link', 'shoulder', 'hand'], frameTransform: (frame) => state.frameTransform(frame), frameTransform3d: (frame) => state.frameTransform3d(frame),
   robotPose: () => null, isArmLink: () => true, armPoints: () => [], urdfVisuals: () => [{ name: 'link' }], urdfLinkFrames: () => links.map((name) => ({ name, point: [0, 0, 0] })),
   draw: { mesh3d: (_, base) => models.push(base) },
-}, { name: 'tf' });
+});
 
 const quaternion = (axis, angle) => ({ x: 0, y: 0, z: 0, [axis]: Math.sin(angle / 2), w: Math.cos(angle / 2) });
 const link = (parent, child, [x, y, z], rotation = { x: 0, y: 0, z: 0, w: 1 }) => ({ header: { frame: parent }, child, translation: { x, y, z }, rotation });
@@ -34,7 +33,7 @@ function draw(on, which) {
 }
 
 // 터틀봇 꼴: 바닥의 몸 (1, 2) 이 왼쪽을 보고, 어깨는 앞으로 90° 누웠고 (x 둘레), 손은 그 어깨의 z 로 30 cm
-applyTransforms([link('map', 'base_link', [1, 2, 0.1], quaternion('z', Math.PI / 2)), link('base_link', 'shoulder', [0, 0, 0.5], quaternion('x', Math.PI / 2)), link('shoulder', 'hand', [0, 0, 0.3])], state.tf);
+state.tf.receive([link('map', 'base_link', [1, 2, 0.1], quaternion('z', Math.PI / 2)), link('base_link', 'shoulder', [0, 0, 0.5], quaternion('x', Math.PI / 2)), link('shoulder', 'hand', [0, 0, 0.3])]);
 const axes = draw(['tf'], 'draw3d');
 assert.equal(axes.length, 6);
 const L = 0.12;
@@ -52,7 +51,7 @@ const model = () => { models = []; draw(['robot', 'urdf_visual'], 'draw3d'); ret
 links = ['base_link', 'shoulder'];
 near([model().x, model().y, model().yaw], [1, 2, Math.PI / 2], 'base_link 로봇');
 state.tf.clear();
-applyTransforms([link('map', 'world', [3, 4, 0.2])], state.tf);
+state.tf.receive([link('map', 'world', [3, 4, 0.2])]);
 links = ['world', 'arm'];
 near([model().x, model().y, model().z], [3, 4, 0.2], 'world 로봇');
 console.log('test_web ok');
