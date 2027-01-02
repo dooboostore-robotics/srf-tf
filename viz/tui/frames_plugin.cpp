@@ -10,6 +10,7 @@
 namespace srf_tf::viz {
 
 void FramesTuiPlugin::install(srf_viz::tui::App& app) {
+  app.add_lang(SRF_TF_LANG);
   app.navigator().route("tf", [&app](const srf_viz::core::Params&) { return std::make_unique<FramesPage>(app.frames()); });
   app.window().main_menu().add<srf_viz::tui::GoMenu>("f", srf_viz::i18n::tr_later("srf-tf.frames.frames_tf"), app.window(), [&app] { return app.navigator().make("tf"); });
 }

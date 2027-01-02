@@ -80,6 +80,7 @@ TfPlugin::TfPlugin(bool with_frames) : VizPlugin({with_frames ? "tf_frames" : "t
 TfPlugin::~TfPlugin() { shutdown(); }
 
 void TfPlugin::initialize(VizHost& host) {
+  host.add_lang(SRF_TF_LANG);
   if (active_) return;
   host_ = &host;
   for (const char* key : {"model", "collision", "axes", "joint_axes"}) host.add_display_tool(key);

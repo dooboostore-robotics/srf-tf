@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- The texts of the viewer plugins are in `configs/lang/` (were in `artifacts/lang/`). A plugin gives the folder to the viewer (`add_lang` of srf-viz), so they are read at start and not built in.
 - Qt: as in the web, the plugin puts the switches Visual, Collision, Axes and Joint axes above the views and no panel. The frame tree comes with the id `tf_frames` instead of `tf`.
 - The web plugin is classes, one file each (`viz/web/front/`: `TfPlugin.ts`, `TfAxes.ts`, `RobotModel3d.ts` …), and `index.ts` exports `PluginDefinition`s (needs the srf-viz with them). What it draws is the same.
 - The web plugin is written in TypeScript (`viz/web/front/index.ts`) and built into one file, `artifacts/viz/web/srf_tf.js`, served as `/srf_tf.js` (was `/plugins/tf.js`). It looks and works as before, and needs a srf-viz with `srf_viz_web_library`.
